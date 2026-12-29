@@ -1,16 +1,20 @@
-# PC-6187 Proof & Derivation Notes
+# PC-6187 Proof & Derivation Notes (Revision 1)
 
 **Problem:** `PC-006187` — *Transactinide mass fraction in three-dimensional compact-object merger ejecta*  
 **Claim:** **partial result**  
-**Precision:** Exact `SymPy 1.14.0` symbolic identities, `80`-dps `python-flint 0.9.0` Arb ball arithmetic & `mpmath 1.4.1`, cross-checked against zero-dependency ISO C++17 (`g++ -std=c++17 -O2 -Wall -Wextra -Wpedantic -Werror`).
+**Precision:** Exact `SymPy 1.14.0` symbolic identities, `80`-dps `python-flint 0.9.0` Arb ball arithmetic & `mpmath 1.4.1`, cross-checked against zero-dependency ISO C++17 (`g++ -std=c++17 -O2 -Wall -Wextra -Wpedantic -Werror`), plus a **7,613-nuclide ($Z \le 112$) ISO C++17 $r$-process network** run on all **2,861** unbound tracers from a 3D GR M1-neutrino BNS merger simulation.
 
 ---
 
-## Scope and Honest Limitations
+## Scope, Revision 1 Update, and Honest Limitations
 
 The full posed `PC-6187` asks for $F_{104}(t) = \sum_k m_k X_{\ge 104,k}(t)/\sum_k m_k$ across binary neutron star (BNS) and black hole–neutron star (BHNS) mergers and dense-matter equations of state (EOSs), following both dynamical ejecta and multi-second disk/remnant outflows in 3D general-relativistic neutrino-radiation magnetohydrodynamics (GR$\nu$RMHD) coupled to a full $r$-process network extending through $Z \ge 104$. Single state-of-the-art 1.1 s 3D GR$\nu$RMHD BNS runs cost $\sim 8.5\times 10^7$ CPU-hours on Fugaku (Kiuchi et al. 2023, `arXiv:2211.07637`), and neutron-rich transactinide ($N > 165$) masses, $\beta$-decay rates, and fission barriers remain entirely theoretical.
 
-Accordingly, this work delivers **five certified analytical/numerical theorems**, a **complete isotope-level transactinide inventory and Bateman/secular-equilibrium analysis** from published primary data, a **cross-simulation 3D ejecta synthesis** with explicit conditional $F_{104}(t)$ benchmark envelopes, a **dynamic primary-source printed-PDF audit**, and a **structural audit of the superseded synthetic toy model**. It does **not** claim to run new 3D GR$\nu$RMHD merger simulations or a full $\sim 6{,}000$-nuclide reaction network.
+**Revision 1 (addressing reviewer comment `8199371324`):**
+1. **Withdrawn:** All former `"upper benchmark"` labels on the Theorem 4 multiplicative products $f_{\rm fav} X_{\ge 104}^{\rm H23}(t)$ are **explicitly withdrawn** (`src/prove_theorem_4.py`, `data/results_t4.json`, `proof.md`). Multiplying a published mass share by the Holmbeck et al. (2023) single-trajectory yield is retained strictly as an **illustrative single-trajectory scaling exercise**, not a bound or benchmark, because neither $\max_{k\in\mathrm{fav}} X_k \le X_{\rm H23}$ nor $X_{k\notin\mathrm{fav}} = 0$ is proven.
+2. **Computed directly on 3D unbound merger trajectories:** We now run a **7,613-nuclide ($n, p, {}^4\mathrm{He} + 15 \le Z \le 112$) ISO C++17 implicit-Euler $r$-process network** (`src/bns3d_rprocess_f104.cpp`, reused from `PC-2007` under Apache-2.0 with BSD-3-Clause `WinNet`/published FRDM/FRLDM tables) on **all 2,861 mass-weighted unbound tracers** (`806` dynamical + `2,055` wind) from the 3D full-GR M1-neutrino BNS merger simulation **`SFHo_M12980-12980_M1`** (Loffredo et al. 2026, `arXiv:2610.37893v1`, Zenodo `10.5281/zenodo.23689688`, CC BY 4.0) — directly computing mass-weighted $F_{104}(t)$ and **empirically falsifying both assumptions** of the naive `f_dyn * X_single` product!
+
+**Remaining scope boundaries:** Our 3D network run uses **FRDM/FRLDM-family** nuclear inputs (not HFB-27/14, which Holmbeck+23 shows can produce $>10^3\times$ larger $Z \ge 104$ yields under identical conditions), covers one equal-mass long-lived-remnant 3D BNS merger (`SFHo_M12980-12980_M1`), and applies no post-`T9=5 GK` neutrino absorption (matching Loffredo+26 Sec. 2.4). We do **not** claim new 3D GR$\nu$RMHD simulations or HFB-27/14 3D network predictions.
 
 ---
 
@@ -74,20 +78,53 @@ Key verified results:
 
 ---
 
-## Theorem 4 — Cross-Simulation 3D Ejecta Synthesis and Conditional $F_{104}(t)$ Envelopes
+## Theorem 4 — Mass-Weighted 3D BNS $F_{104}(t)$ Calculation (FRDM/FRLDM) & Cross-Simulation Synthesis
 
-**Script:** `src/prove_theorem_4.py` · **Data:** `data/merger_ejecta_catalog.json` · **Output:** `data/results_t4.json`
+**Scripts:** `src/bns3d_rprocess_f104.cpp`, `src/analyze_bns3d_f104.py`, `src/replay_bns3d_sample.py`, `src/prove_theorem_4.py`  
+**Data:** `data/bns3d_sfho_per_tracer.tsv.gz`, `data/bns3d_rosswog_baseline.tsv`, `data/bns3d_f104_summary.json`, `data/merger_ejecta_catalog.json`, `data/results_t4.json`
 
-Combining verbatim published 3D ejecta partitions ($f_{\rm fav}$) with Holmbeck+23 single-trajectory $X_{\ge 104}(t)$ gives explicit **conditional upper-benchmark envelopes** $F_{104}^{\rm cond}(t) = f_{\rm fav} X_{\ge 104}^{\rm H23}(t)$ (NOT self-consistent multi-second 3D GR$\nu$RMHD + full-network yields):
+### 4A. Direct Mass-Weighted $F_{104}(t)$ Across All 2,861 Unbound 3D BNS Merger Trajectories (Revision 1)
 
-| Simulation / Channel | Model | $M_{\rm tot}$ [$M_\odot$] | $f_{\rm fav}$ | $F_{104}^{\rm cond}$ (7.5 h, HFB) | $F_{104}^{\rm cond}$ (7.5 h, FRDM) | $F_{104}^{\rm cond}$ (1 mo, HFB) |
+We ran a **7,613-nuclide** ($n, p, {}^4\mathrm{He} + 15 \le Z \le 112$) zero-dependency ISO C++17 implicit-Euler $r$-process network (`src/bns3d_rprocess_f104.cpp`, physics kernel reused from `PC-2007` Apache-2.0 with BSD-3-Clause `WinNet`/published nuclear tables in `data/nuclear_inputs/`: `winvne_v2.0.dat` FRDM/AME11, `REACLIB_18_9_20`, Möller+19 $\beta^-$ + $P_{xn}$, Dong & Ren 2005 $\alpha$, Panov+10 $(n,f)$, Khuyagbaatar 2020 + FRLDM2015 SF, Mumpower+22 $\beta$-df, Mumpower+20 FRLDM FFDs) on **all 2,861** mass-weighted unbound tracers from the full-GR M1-neutrino 3D BNS merger simulation **`SFHo_M12980-12980_M1`** (Loffredo et al. 2026, `arXiv:2610.37893v1`, Zenodo `doi:10.5281/zenodo.23689688`, CC BY 4.0, archive `SFHo_M12980-12980_M1.tar.gz`, SHA-256 `39234c277e743282c5426abbadc5f8423678d1144e074f5b50c980ae2badbb9f`):
+
+- **Dataset totals:** `806` dynamical ($M_{\rm dyn}=1.2084\times 10^{-3}\,M_\odot$, $f_{\rm dyn}=0.12967$, $Y_e\in[0.0340,\,0.5952]$, median `0.3091`, `60` tracers with $Y_e<0.08$) + `2,055` wind ($M_{\rm wind}=8.1106\times 10^{-3}\,M_\odot$, $f_{\rm wind}=0.87033$, $Y_e\in[0.0132,\,0.5549]$, median `0.3471`, **`29` tracers with $Y_e<0.08$**); $M_{\rm tot}=9.3190\times 10^{-3}\,M_\odot$.
+- **Numerical invariants (all 2,861/2,861 tracers):** `max_baryon_err = 4.781e-9` ($< 10^{-7}$), `max_final_baryon_err = 6.331e-10`, `min_abundance = 0.0` (strict positivity), log-sum-exp nested 1D bisection NSE fallback handles up to $\rho=5.37\times 10^{10}\,\mathrm{g\,cm^{-3}}$ and $Y_e=0.595$.
+- **Bulk cross-check vs Loffredo+26 Table 2 ($n=0$):** Mass-weighted $X_{A>69}(1\,\mathrm{Gyr}) = \mathbf{0.3590}$ (`0.8221` dyn, `0.2900` wind) vs `0.456` (`21.3%` diff — consistent with `T9_start=5 GK` vs `7 GK`, `winvne_v2.0`+`REACLIB` vs `AME2020`+`TALYS`, `Mumpower+22` $\beta$-df vs `Panov+05`, and `Mumpower+20` SF FFDs vs `KT75`); $X_{\rm Lan}(1\,\mathrm{d}) = 0.02064$ (`0.09543` dyn, `0.00950` wind), $X_{\rm Act}(1\,\mathrm{d}) = 0.007382$ (`0.03382` dyn, `0.00344` wind), $X_{A>183}(1\,\mathrm{Gyr}) = 0.04576$ (`0.1906` dyn, right inside Loffredo+26's reported dynamical range `0.09–0.30`).
+
+| Epoch | $F_{104,\rm tot}(t)$ | $F_{104,\rm dyn}(t)$ | $F_{104,\rm wind}(t)$ | Wind share ($Z\ge 104$) | Rf share | $X_{104}^{\rm R12}(t)$ (same net) | $F_{104,\rm tot}/(f_{\rm dyn} X_{104}^{\rm R12})$ | $\max_{\rm dyn} X_{104} / X_{104}^{\rm R12}$ |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| `1 s` | `5.809e-25` | `4.182e-24` | `4.439e-26` | `6.65%` | — | `0.0` | — | — |
+| `10 s` | `4.888e-13` | `2.712e-12` | `1.576e-13` | **`28.06%`** | — | `2.885e-12` | **`1.307×`** | **`2.927×`** |
+| `7.5 h` | **`4.789e-23`** | `2.349e-22` | `2.003e-23` | **`36.40%`** | `100.00%` | `2.353e-22` | **`1.570×`** | **`5.282×`** |
+| `1 d` | **`9.239e-24`** | `4.976e-23` | `3.201e-24` | **`30.15%`** | `100.00%` | `1.315e-24` | **`54.16×`** | **`119.7×`** |
+| `1 wk` | **`1.883e-35`** | `9.685e-35` | `7.204e-36` | **`33.30%`** | `100.00%` | `2.057e-34` | **`0.706×`** | **`1.423×`** |
+| `1 mo` | **`7.098e-47`** | `3.651e-46` | `2.716e-47` | **`33.30%`** | `100.00%` | `7.755e-46` | **`0.706×`** | **`1.423×`** |
+| `1 Gyr` | `0.0` | `0.0` | `0.0` | — | — | `0.0` | — | — |
+
+The mass-weighted sum of per-tracer peaks (an upper bound on $\max_t F_{104}(t)$) is **`3.677e-11`** (`2.059e-10` dyn, `1.157e-11` wind; **`27.38%`** wind share), with peak single-tracer yield **`6.129e-10`** at `62.70 s` (**wind** tracer `#5182`, $Y_e=0.0698$, **`2.427×`** above `rosswog2012` **`2.525e-10`** on the exact same network).
+
+**Direct empirical test of both naive `f_fav * X_single` assumptions:**
+1. *"No favorable trajectory yields more"*: **FALSE** — single tracers exceed `rosswog2012` by **`2.43×`** at peak (wind `#5182`), **`5.28×`** at `7.5 h` (dyn `#4750`, `1.243e-21`), and **`119.7×`** (dyn) / **`132.2×`** (wind `#4302`, `1.739e-22`) at `1 d`.
+2. *"Remaining ejecta yield none"*: **FALSE** — wind ejecta carry **`28.06%–36.40%`** of all $Z\ge 104$ mass across `10 s` to `1 mo`! Moreover, `Ye ∈ [0.08, 0.20]` carries **`34.15%`** of $F_{104}(7.5\,\mathrm{h})$ (`Ye < 0.05`: `36.83%`; `0.05–0.08`: `29.00%`; `0.20–0.25`: `0.023%`; `Ye ≥ 0.25`, `85.12%` of mass / `2,215` tracers: strictly **`0.00%`**).
+3. **Result:** $F_{104,\rm tot}/(f_{\rm dyn} X_{104}^{\rm R12}) = 1.31\times$ (`10 s`), $1.57\times$ (`7.5 h`), $54.16\times$ (`1 d`), and $0.706\times$ (`1 wk`, `1 mo`) — proving that $f_{\rm fav} X_{\rm single}$ is **neither an upper bound nor a lower bound**.
+
+**Nuclear-model note (Khuyagbaatar 2020 SF vs Holmbeck+23 FRDM):** On `rosswog2012`, `WinNet`'s Khuyagbaatar (2020) SF formula on FRLDM2015 barriers reproduces experimental SF half-lives closely (`u238`: `a0=-54.28`, `cf252`: `-22.08`, `fm256`: `-9.60`, `rf256`: `+4.64`), predicting $t_{1/2,\mathrm{SF}}({}^{269}\mathrm{Rf}) = 4.52\,\mathrm{s}$ (so late-time $^{269}\mathrm{Rf}$ persists only via secular-equilibrium parent feeding, giving $X_{104}^{\rm R12}(7.5\,\mathrm{h}) = 2.353\times 10^{-22}$), whereas Holmbeck+23's FRDM2012/FRLDM PRISM run gave effective $t_{1/2}({}^{269}\mathrm{Rf}) = 4.28\,\mathrm{d}$ and $X_{104}(7.5\,\mathrm{h}) = 1.589\times 10^{-5}$. This underscores Theorem 3's extreme sensitivity to transactinide SF half-life extrapolations.
+
+### 4B. Withdrawn "Upper Benchmark" Claim — Retained Strictly as Illustrative Single-Trajectory Scaling
+
+Multiplying verbatim published component mass shares $f_{\rm fav}$ by Holmbeck+23 single-trajectory $X_{\ge 104}^{\rm H23}(t)$ is retained **solely as an illustrative single-trajectory scaling exercise** ($F_{104}^{\rm illust}(t) = f_{\rm fav} X_{\ge 104}^{\rm H23}(t)$; **former "upper benchmark" values withdrawn** per Revision 1):
+
+| Simulation / Channel | Model | $M_{\rm tot}$ [$M_\odot$] | $f_{\rm fav}$ | $F_{104}^{\rm illust}$ (7.5 h, HFB) | $F_{104}^{\rm illust}$ (7.5 h, FRDM) | $F_{104}^{\rm illust}$ (1 mo, HFB) |
 |---|---|---:|---:|---:|---:|---:|
 | BHNS 3D GR$\nu$RMHD (`Wanajo+24`) | `Q6B5L-DD2` | 0.067 | 0.6866 ($Y_e<0.08$) | `2.023e-2` | `1.091e-5` | `5.362e-3` |
 | BHNS 3D GR$\nu$RMHD (`Wanajo+24`) | `Q4B5H-DD2` | 0.070 | 0.5571 ($Y_e<0.08$) | `1.642e-2` | `8.853e-6` | `4.351e-3` |
 | BHNS 3D GR$\nu$RMHD (`Wanajo+24`) | `Q4B5H-SFHo` | 0.031 | 0.3871 ($Y_e<0.08$) | `1.141e-2` | `6.151e-6` | `3.023e-3` |
 | BNS 1.1 s 3D GR$\nu$RMHD (`Kiuchi+23`) | `SFHo 1.2+1.5` | 0.014 | 0.4286 (dyn.) | `1.263e-2` | `6.810e-6` | `3.347e-3` |
 
-Additional verbatim 3D component findings:
+*(Warning: None of the four rows above is an upper benchmark, upper bound, or self-consistent 3D+network prediction.)*
+
+### 4C. Verbatim 3D Component Findings & Log-Variance Leverage Ranking
+
 - **BNS neutrino weak processes (`Kullmann+22` Table 1):** Across all 4 $\nu$-on models, the equatorial belt holds `58.2%–68.8%` of dynamical mass ($\langle Y_e\rangle=0.19\text{--}0.25$, $x_{A>183}=0.17\text{--}0.30$), while polar ejecta (`6.9%–10.0%`) sit at $\langle Y_e\rangle=0.30\text{--}0.34$ ($x_{A>183}=0.05\text{--}0.07$). Turning neutrinos ON vs OFF in `DD2-135135` shifts $\Delta Y_e = +0.14$ (total) and $+0.16$ (polar), cutting $X_{LA}$ by **`2.30×`** and $x_{A>183}$ by **`3.91×` (total)** / **`5.71×` (polar)** / **`2.82×` (equatorial)**.
 - **BH accretion-disk $B$-field & geometry (`Lund+24` Table 1):** Raising the initial magnetic field `10×` (`b100 → b10`) increases total mass `3.87×`, $X_{\rm Lan}$ by only **`1.09×`**, yet boosts $X_{\rm Act}$ by **`6.25×`** and $M_{\rm Act}$ by **`24.30×`** — with **`62.6%`** (`b10`) and **`68.6%`** (`b30`) of actinides concentrated in the equatorial wedge ($\theta_{\rm ex}\le 15^\circ$).
 - **3D vs 2D dynamical tracking (`Longo Micchi+26` Table II):** 3D models recover `54.2%–78.3%` of 2D $M_{\rm ej}$ and `94.0%–98.5%` tracer capture, widening the 90% $Z=56,79$ polar angle from $|\theta|\lesssim 15^\circ$ to $\lesssim 30^\circ$ between `150 ms` and `1 s`.
@@ -111,7 +148,7 @@ For a two-component outflow (favorable component weight $w_1$, transactinide fra
 
 **Scripts:** `src/audit_primary_sources.py`, `src/audit_legacy.py` · **Outputs:** `data/audit_report.json`, `data/legacy_audit.json`
 
-`12` `checked_by_calculation` checks (**`7` dynamically `FLAGGED`, `5` `MATCH`**, zero hardcoded verification booleans — AST-verified by tamper test `04`) plus `17` `manual_reading_only` papers:
+`13` `checked_by_calculation` checks (**`7` dynamically `FLAGGED`, `6` `MATCH`**, zero hardcoded verification booleans — AST-verified by tamper test `04`) plus `18` `manual_reading_only` papers (including `arXiv:2610.37893v1`, Loffredo et al. 2026):
 - **`AUD-01` [FLAGGED]:** `PC-6187` `settled[0]` states *"viscous ejecta reaching ~ 0.146"*; `Sprouse+24` Table 1 proves `0.146` is mean **$\bar{Y}_e^\dagger$**, while $M_{\rm ej}/M_{\rm disk} = 0.2752$ (`~27%`).
 - **`AUD-02` [FLAGGED]:** `Sprouse+24` Table 1 `Long` mass `6.567e31 g` vs prose `6.46e31 g` (`1.66%` diff; `N·M_tracer = 6.565e31 g` matches Table 1 to `0.03%`). Note also a manual-reading terminology inconsistency: Figs. 8–9 captions describe *"a NS-BH accretion disk"*, whereas the Abstract specifies a remnant from *"a binary neutron star merger"* ($M_{\rm BH}=2.58\,M_\odot$, $a=0.69$, $M_d=0.12\,M_\odot$).
 - **`AUD-03` [FLAGGED]:** `Sprouse+24` density ratio `7.75e5/2.05e5 = 3.780×` squared is **`14.29×`** (`10.7%` below prose `"~16 times faster"`).
@@ -119,4 +156,4 @@ For a two-component outflow (favorable component weight $w_1$, transactinide fra
 - **`AUD-08` [FLAGGED]:** `Kullmann+22` `DD2-135135` `Eq+Mid+Pol = 2.00` vs printed `Total = 1.99` (`0.01e-3 M_sun` rounding).
 - **`AUD-09` [FLAGGED]:** `Longo Micchi+26` Table II printed $^{56}\mathrm{Ni}\%$ (`5.5%` for `BLh_q1.43`) uses the **tracer-mass denominator** (`5.49%`), not grid $M_{\rm ej}$ (`5.37%`, diff `0.13 pts`).
 - **`AUD-11` [FLAGGED]:** `BSkG3 II` (`arXiv:2612.36875v1`, 22 Dec 2026) appeared **`21 days` after** `PC-6187` `checked: 2026-12-01`, extending microscopic TDGCM+FELIX post-neutron FFDs to $90 \le Z \le 110$ (companion `BSkG3 I`, `arXiv:2611.34413v1`, 25 Nov 2026, covers ~3,300 nuclei $80 \le Z \le 118$).
-- Matches: `AUD-04` (`Short` `3.717%` vs `3.7%`), `AUD-05` (`H23` HFB `0.02947` vs `0.030`), `AUD-06` (`H23` FRDM `1.589e-5` vs `1.6e-5`), `AUD-10` (`Wanajo+24` `Q4B5H-DD2` `55.71%` vs `56%`), `AUD-12` (`269Db/269Rf` spread `0.41%` across `96×` in time).
+- Matches: `AUD-04` (`Short` `3.717%` vs `3.7%`), `AUD-05` (`H23` HFB `0.02947` vs `0.030`), `AUD-06` (`H23` FRDM `1.589e-5` vs `1.6e-5`), `AUD-10` (`Wanajo+24` `Q4B5H-DD2` `55.71%` vs `56%`), `AUD-12` (`269Db/269Rf` spread `0.41%` across `96×` in time), **`AUD-13`** (`Loffredo+26` Table 2 `SFHo_M12980-12980_M1` `1.208 + 8.111 = 9.319e-3 M_sun`).

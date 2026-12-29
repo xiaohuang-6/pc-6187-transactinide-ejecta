@@ -14,9 +14,10 @@ import mpmath
 REPO_ROOT = Path(__file__).resolve().parent.parent
 DATA_DIR = REPO_ROOT / "data"
 
-# Refuse Python optimization flags (-O / -OO / PYTHONOPTIMIZE)
+# Refuse Python optimization flags (-O / -OO / PYTHONOPTIMIZE) with exit code 2
 if not __debug__ or os.environ.get("PYTHONOPTIMIZE", "") not in ("", "0"):
-    raise SystemExit("ERROR: Python optimization (-O / PYTHONOPTIMIZE) is refused.")
+    print("ERROR: Python optimization (-O / PYTHONOPTIMIZE) is refused.", file=__import__("sys").stderr)
+    raise SystemExit(2)
 
 flint.ctx.dps = 80
 mpmath.mp.dps = 80

@@ -138,6 +138,17 @@
     },
     "note": "Virtually all ejected material across Disks 1-4 has Ye >= 0.2, peaking at 0.2-0.4; marginal for strong r-process."
   },
+  "loffredo2026": {
+    "arxiv": "2610.37893",
+    "zenodo_doi": "10.5281/zenodo.23689688",
+    "locator": "Table 2 (p. 6)",
+    "model": "SFHo_M12980-12980_M1",
+    "M_dyn_1e3_Msun": 1.208,
+    "M_wind_n0_1e3_Msun": 8.111,
+    "M_ej_n0_1e3_Msun": 9.319,
+    "X_Agt69_1Gyr_n0": 0.456,
+    "N_tr": 2861
+  },
   "bskg3_2025": {
     "arxiv": "2508.16240",
     "locator": "Table 1",

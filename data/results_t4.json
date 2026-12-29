@@ -1,29 +1,29 @@
 {
-  "conditional_F104_models": [
+  "illustrative_single_traj_scaling": [
     {
       "EOS": "DD2",
       "M_fav_Msun": 0.039,
       "M_tot_Msun": 0.07,
-      "conditional_envelopes": {
-        "1d": {
-          "FRDM_cond": 5.007601827428572e-06,
-          "HFB_cond": 0.010719802039461728
-        },
-        "1mo": {
-          "FRDM_cond": 2.761746e-08,
-          "HFB_cond": 0.00435143509905
-        },
-        "1wk": {
-          "FRDM_cond": 1.2074812564285714e-06,
-          "HFB_cond": 0.0066350814230164284
-        },
-        "7.5h": {
-          "FRDM_cond": 8.853216700714286e-06,
-          "HFB_cond": 0.01641708206119243
-        }
-      },
       "f_fav": 0.5571428571428572,
       "fav_criterion": "dynamical tidal ejecta Ye < 0.08",
+      "illustrative_scaling": {
+        "1d": {
+          "FRDM_scaled": 5.007601827428572e-06,
+          "HFB_scaled": 0.010719802039461728
+        },
+        "1mo": {
+          "FRDM_scaled": 2.761746e-08,
+          "HFB_scaled": 0.00435143509905
+        },
+        "1wk": {
+          "FRDM_scaled": 1.2074812564285714e-06,
+          "HFB_scaled": 0.0066350814230164284
+        },
+        "7.5h": {
+          "FRDM_scaled": 8.853216700714286e-06,
+          "HFB_scaled": 0.01641708206119243
+        }
+      },
       "model": "Q4B5H-DD2",
       "source": "Wanajo+24 (arXiv:2212.04507, PRL 133, 241201)",
       "type": "BHNS_3D_GRnuRMHD_1to2s"
@@ -32,26 +32,26 @@
       "EOS": "SFHo",
       "M_fav_Msun": 0.012,
       "M_tot_Msun": 0.031,
-      "conditional_envelopes": {
-        "1d": {
-          "FRDM_cond": 3.4792270761290324e-06,
-          "HFB_cond": 0.007448001416995742
-        },
-        "1mo": {
-          "FRDM_cond": 1.9188309677419356e-08,
-          "HFB_cond": 0.0030233295973548387
-        },
-        "1wk": {
-          "FRDM_cond": 8.389447935483871e-07,
-          "HFB_cond": 0.004609982130135484
-        },
-        "7.5h": {
-          "FRDM_cond": 6.1511183032258066e-06,
-          "HFB_cond": 0.011406409372540645
-        }
-      },
       "f_fav": 0.3870967741935484,
       "fav_criterion": "dynamical tidal ejecta Ye < 0.08",
+      "illustrative_scaling": {
+        "1d": {
+          "FRDM_scaled": 3.4792270761290324e-06,
+          "HFB_scaled": 0.007448001416995742
+        },
+        "1mo": {
+          "FRDM_scaled": 1.9188309677419356e-08,
+          "HFB_scaled": 0.0030233295973548387
+        },
+        "1wk": {
+          "FRDM_scaled": 8.389447935483871e-07,
+          "HFB_scaled": 0.004609982130135484
+        },
+        "7.5h": {
+          "FRDM_scaled": 6.1511183032258066e-06,
+          "HFB_scaled": 0.011406409372540645
+        }
+      },
       "model": "Q4B5H-SFHo",
       "source": "Wanajo+24 (arXiv:2212.04507, PRL 133, 241201)",
       "type": "BHNS_3D_GRnuRMHD_1to2s"
@@ -60,26 +60,26 @@
       "EOS": "DD2",
       "M_fav_Msun": 0.046,
       "M_tot_Msun": 0.067,
-      "conditional_envelopes": {
-        "1d": {
-          "FRDM_cond": 6.17086792358209e-06,
-          "HFB_cond": 0.013210012463477522
-        },
-        "1mo": {
-          "FRDM_cond": 3.4032997014925376e-08,
-          "HFB_cond": 0.005362273639089552
-        },
-        "1wk": {
-          "FRDM_cond": 1.4879791985074626e-06,
-          "HFB_cond": 0.008176411091508955
-        },
-        "7.5h": {
-          "FRDM_cond": 1.0909819279104478e-05,
-          "HFB_cond": 0.02023077085229224
-        }
-      },
       "f_fav": 0.6865671641791045,
       "fav_criterion": "dynamical tidal ejecta Ye < 0.08",
+      "illustrative_scaling": {
+        "1d": {
+          "FRDM_scaled": 6.17086792358209e-06,
+          "HFB_scaled": 0.013210012463477522
+        },
+        "1mo": {
+          "FRDM_scaled": 3.4032997014925376e-08,
+          "HFB_scaled": 0.005362273639089552
+        },
+        "1wk": {
+          "FRDM_scaled": 1.4879791985074626e-06,
+          "HFB_scaled": 0.008176411091508955
+        },
+        "7.5h": {
+          "FRDM_scaled": 1.0909819279104478e-05,
+          "HFB_scaled": 0.02023077085229224
+        }
+      },
       "model": "Q6B5L-DD2",
       "source": "Wanajo+24 (arXiv:2212.04507, PRL 133, 241201)",
       "type": "BHNS_3D_GRnuRMHD_1to2s"
@@ -88,26 +88,26 @@
       "EOS": "SFHo",
       "M_fav_Msun": 0.006,
       "M_tot_Msun": 0.014,
-      "conditional_envelopes": {
-        "1d": {
-          "FRDM_cond": 3.8520014057142856e-06,
-          "HFB_cond": 0.008246001568816714
-        },
-        "1mo": {
-          "FRDM_cond": 2.12442e-08,
-          "HFB_cond": 0.0033472577685
-        },
-        "1wk": {
-          "FRDM_cond": 9.288317357142858e-07,
-          "HFB_cond": 0.005103908786935714
-        },
-        "7.5h": {
-          "FRDM_cond": 6.810166692857143e-06,
-          "HFB_cond": 0.012628524662455714
-        }
-      },
       "f_fav": 0.42857142857142855,
       "fav_criterion": "dynamical ejecta (Ye,peak ~ 0.03; post-merger Ye,peak ~ 0.26-0.27 excluded)",
+      "illustrative_scaling": {
+        "1d": {
+          "FRDM_scaled": 3.8520014057142856e-06,
+          "HFB_scaled": 0.008246001568816714
+        },
+        "1mo": {
+          "FRDM_scaled": 2.12442e-08,
+          "HFB_scaled": 0.0033472577685
+        },
+        "1wk": {
+          "FRDM_scaled": 9.288317357142858e-07,
+          "HFB_scaled": 0.005103908786935714
+        },
+        "7.5h": {
+          "FRDM_scaled": 6.810166692857143e-06,
+          "HFB_scaled": 0.012628524662455714
+        }
+      },
       "model": "SFHo_1.2+1.5",
       "source": "Kiuchi+23 (arXiv:2211.07637, PRL 131, 011401)",
       "type": "BNS_3D_GRnuRMHD_1p1s"
@@ -317,7 +317,7 @@
     "X_Lan_b10_over_b100": 1.0852272727272727
   },
   "precision_dps": 80,
-  "scope_warning": "Conditional upper-benchmark envelopes multiply published 3D ejecta favorable-component mass fractions f_fav by Holmbeck+23 single-trajectory X_ge104(t). They are NOT self-consistent multi-second 3D GRnuRMHD + full-network predictions.",
+  "scope_warning": "WITHDRAWN AS UPPER BENCHMARKS (Revision 1): multiplying published favorable-component mass shares f_fav by Holmbeck+23 single-trajectory X_ge104(t) is strictly an illustrative single-trajectory scaling exercise, NOT an upper bound or benchmark, because neither max(X_fav) <= X_H23 nor X_remaining == 0 is proven. For actual mass-weighted 3D BNS F_104(t) computed via a 7,613-nuclide Z<=112 r-process network (FRDM/FRLDM inputs), see data/bns3d_f104_summary.json.",
   "sprouse2024_ratios": {
     "M_long_accreted_fraction": 0.6694189602446483,
     "M_long_disk_fraction": 0.275219917213488,
@@ -327,5 +327,6 @@
     "rho_ratio_long_over_short": 3.7804878048780486,
     "rho_sq_ratio_exact": 14.292088042831647
   },
-  "theorem": "T4_cross_simulation_3d_ejecta_conditional_F104_envelopes"
+  "theorem": "T4_cross_simulation_3d_ejecta_illustrative_scaling_and_variance_budget",
+  "upper_benchmark_claim_withdrawn": true
 }

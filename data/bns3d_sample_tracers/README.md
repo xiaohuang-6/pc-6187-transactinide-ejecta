@@ -1,0 +1,6 @@
+# Sample 3D BNS Merger Trajectories for Offline Replay Verification
+
+These three small trajectory files allow `bash verify.sh` to compile and deterministically replay the 7,613-nuclide ISO C++17 $r$-process network (`src/bns3d_rprocess_f104.cpp`) offline:
+
+- **`tracer_35731.txt`** (dynamical, $m = 1.148346\times 10^{-5}\,M_\odot$, $Y_e(5\,\mathrm{GK}) = 0.0340$) and **`tracer_24566.txt`** (wind, $m = 8.520686\times 10^{-7}\,M_\odot$, $Y_e(5\,\mathrm{GK}) = 0.0132$) — extracted verbatim from `SFHo_M12980-12980_M1.tar.gz` (SHA-256 `39234c277e743282c5426abbadc5f8423678d1144e074f5b50c980ae2badbb9f`), published by **E. Loffredo, D. Vescovi, A. Perego, F. M. Guercilena, and S. Cristallo (2026)**, *Tracer trajectories from binary neutron star mergers with long-lived remnants (M1 neutrino transport)*, Zenodo `doi:10.5281/zenodo.23689688`, **`arXiv:2610.37893v1`**, licensed under **CC BY 4.0**. (Column 1 is `Time[ms]`; pass `time_scale=1e-3`.)
+- **`traj_rosswog2012.dat`** — `Example_NSM_dyn_ejecta_fission_rosswog/nsm_representative.dat` (Korobkin et al. 2012, *MNRAS* 426, 1940; Rosswog et al. 2013, *MNRAS* 430, 2585; Piran et al. 2013, *MNRAS* 430, 2121), redistributed from `nuc-astro/WinNet` under BSD 3-Clause attribution (see `data/nuclear_inputs/README.md`). (Column 1 is `Time[s]`; pass `time_scale=1.0`.)

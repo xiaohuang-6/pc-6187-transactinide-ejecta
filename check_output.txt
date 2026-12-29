@@ -1,27 +1,31 @@
 === PC-6187 VERIFICATION ===
-[1/9] Manifest SHA-256, forbidden-extension, and leak check
+[1/11] Manifest SHA-256, forbidden-extension, and leak check
 LEAK_HITS=0
-MANIFEST_VERIFY=PASS files=29
-[2/9] Compile zero-dependency ISO C++17 cross-check (-Werror)
+MANIFEST_VERIFY=PASS files=52
+[2/11] Compile zero-dependency ISO C++17 cross-check (-Werror)
 CPP17_COMPILE_OK
-[3/9] Replay C++17 cross-check & assert byte-identical output + Python agreement
+[3/11] Replay C++17 cross-check & assert byte-identical output + Python agreement
 CPP17_REPLAY_BYTE_IDENTICAL=YES
 CPP17_REL_ERR T1=1.551e-15 T2=2.478e-15 T3=1.303e-11 T4=5.495e-16 T5=4.961e-16
 CPP17_MC_BSKG3_500K mean_log10=-1.479411 std_log10=1.887028 P>=1e-2=0.697918 P<1e-4=0.118750
 CPP17_AGREEMENT=PASS
-[4/9] Theorem 1 (partition, inclusion-exclusion, truncation bias, Jensen)
+[4/11] Theorem 1 (partition, inclusion-exclusion, truncation bias, Jensen)
 T1_VERIFY=PASS
-[5/9] Theorem 2 (Holmbeck+23 Tables 1-4, Bateman, secular eq, HFB/FRDM)
+[5/11] Theorem 2 (Holmbeck+23 Tables 1-4, Bateman, secular eq, HFB/FRDM)
 T2_VERIFY=PASS
-[6/9] Theorem 3 (fission ladder, cyclic generator, BSkG3 rms, neutron budget)
+[6/11] Theorem 3 (fission ladder, cyclic generator, BSkG3 rms, neutron budget)
 T3_VERIFY=PASS
-[7/9] Theorem 4 (3D merger ejecta synthesis, conditional F_104, variance budget)
+[7/11] Theorem 4 (3D merger ejecta synthesis, illustrative scaling withdrawn as upper benchmark, variance budget)
 T4_VERIFY=PASS
-[8/9] Theorem 5 + dynamic primary-source audit + legacy audit
+[8/11] 3D BNS M1-neutrino mass-weighted F_104(t) aggregation (2,861 tracers, FRDM/FRLDM)
+BNS3D_F104_VERIFY=PASS
+[9/11] Offline 7,613-nuclide C++17 solver compile (-Werror) & 3-tracer replay
+BNS3D_SAMPLE_REPLAY=PASS tracers=3/3 (35731,24566,rosswog2012)
+[10/11] Theorem 5 + dynamic primary-source audit + legacy audit
 T5_VERIFY=PASS
-AUDIT_VERIFY=PASS (flagged=7, match=5)
+AUDIT_VERIFY=PASS (flagged=7, match=6)
 LEGACY_AUDIT_VERIFY=PASS
-[9/9] 30-test adversarial tamper, refusal, and AST hygiene suite
-TAMPER_SUITE=30/30 REJECTED_OR_PASSED
+[11/11] 35-test adversarial tamper, refusal, and AST hygiene suite
+TAMPER_SUITE=35/35 REJECTED_OR_PASSED
 PYC_COUNT=0
 VERIFY_ALL_PASS=YES

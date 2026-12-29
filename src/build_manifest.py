@@ -16,7 +16,7 @@ from common import REPO_ROOT, require
 
 MANIFEST_PATH = REPO_ROOT / "manifest.json"
 FORBIDDEN_EXTS = {".pdf", ".tex", ".pyc", ".pyo", ".png", ".jpg", ".jpeg"}
-SKIP_NAMES = {"manifest.json", "transactinide_check"}
+SKIP_NAMES = {"manifest.json", "transactinide_check", "bns3d_rprocess_f104"}
 
 LEAK_PATTERNS = [
     re.compile(r"/pscratch/"),
@@ -60,7 +60,7 @@ def sha256_file(p: Path) -> str:
 def scan_leaks(files: list[Path]) -> int:
     hits = 0
     for p in files:
-        if p.name == "build_manifest.py":
+        if p.name == "build_manifest.py" or p.suffix.lower() == ".gz":
             continue
         text = p.read_text(encoding="utf-8", errors="replace")
         for pat in LEAK_PATTERNS:

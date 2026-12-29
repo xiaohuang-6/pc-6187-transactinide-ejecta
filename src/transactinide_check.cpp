@@ -192,7 +192,7 @@ int main(int argc, char** argv) {
     const CycleOut cyc_lo = run_cycle(2.0, 1.5, 0.5, 300.0, 0.04, 1.0);
     const double dbf_k5 = 0.7 * std::log(ratio_75) / (2.0 * PI * 5.0);
 
-    // --- T4: Conditional F_104 envelopes at 7.5 h ---
+    // --- T4: Illustrative single-trajectory scaling at 7.5 h (upper-benchmark claim withdrawn) ---
     const double f_q6 = 0.046 / 0.067;
     const double f_q4_dd2 = 0.039 / 0.070;
     const double f_q4_sfho = 0.012 / 0.031;
@@ -276,10 +276,10 @@ int main(int argc, char** argv) {
         << "    \"mid_mass_err\": " << cyc_mid.mass_err << "\n"
         << "  },\n"
         << "  \"t4\": {\n"
-        << "    \"F104_cond_kiuchi_HFB_7p5h\": " << (f_kiuchi * s_hfb_75) << ",\n"
-        << "    \"F104_cond_Q4DD2_HFB_7p5h\": " << (f_q4_dd2 * s_hfb_75) << ",\n"
-        << "    \"F104_cond_Q4SFHo_HFB_7p5h\": " << (f_q4_sfho * s_hfb_75) << ",\n"
-        << "    \"F104_cond_Q6DD2_HFB_7p5h\": " << (f_q6 * s_hfb_75) << "\n"
+        << "    \"F104_illust_kiuchi_HFB_7p5h\": " << (f_kiuchi * s_hfb_75) << ",\n"
+        << "    \"F104_illust_Q4DD2_HFB_7p5h\": " << (f_q4_dd2 * s_hfb_75) << ",\n"
+        << "    \"F104_illust_Q4SFHo_HFB_7p5h\": " << (f_q4_sfho * s_hfb_75) << ",\n"
+        << "    \"F104_illust_Q6DD2_HFB_7p5h\": " << (f_q6 * s_hfb_75) << "\n"
         << "  },\n"
         << "  \"t5\": {\n"
         << "    \"B_HFB_w056_7p5h\": " << b_hfb_056 << ",\n"

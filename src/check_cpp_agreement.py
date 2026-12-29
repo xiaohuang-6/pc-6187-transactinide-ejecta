@@ -47,12 +47,12 @@ def main() -> int:
         rel_err(cpp["t3"]["lo_XT_t1"], t3["fission_cycling_cases"]["low_barrier_lfT_300"]["X_T_t"]),
         rel_err(cpp["t3"]["delta_Bf_MeV_K5"], t3["barrier_shift_for_holmbeck_7p5h_ratio"]["WKB_hill_wheeler"][2]["delta_Bf_MeV_per_step_WKB"]),
     )
-    m4 = {m["model"]: m for m in t4["conditional_F104_models"]}
+    m4 = {m["model"]: m for m in t4["illustrative_single_traj_scaling"]}
     e4 = max(
-        rel_err(cpp["t4"]["F104_cond_Q6DD2_HFB_7p5h"], m4["Q6B5L-DD2"]["conditional_envelopes"]["7.5h"]["HFB_cond"]),
-        rel_err(cpp["t4"]["F104_cond_Q4DD2_HFB_7p5h"], m4["Q4B5H-DD2"]["conditional_envelopes"]["7.5h"]["HFB_cond"]),
-        rel_err(cpp["t4"]["F104_cond_Q4SFHo_HFB_7p5h"], m4["Q4B5H-SFHo"]["conditional_envelopes"]["7.5h"]["HFB_cond"]),
-        rel_err(cpp["t4"]["F104_cond_kiuchi_HFB_7p5h"], m4["SFHo_1.2+1.5"]["conditional_envelopes"]["7.5h"]["HFB_cond"]),
+        rel_err(cpp["t4"]["F104_illust_Q6DD2_HFB_7p5h"], m4["Q6B5L-DD2"]["illustrative_scaling"]["7.5h"]["HFB_scaled"]),
+        rel_err(cpp["t4"]["F104_illust_Q4DD2_HFB_7p5h"], m4["Q4B5H-DD2"]["illustrative_scaling"]["7.5h"]["HFB_scaled"]),
+        rel_err(cpp["t4"]["F104_illust_Q4SFHo_HFB_7p5h"], m4["Q4B5H-SFHo"]["illustrative_scaling"]["7.5h"]["HFB_scaled"]),
+        rel_err(cpp["t4"]["F104_illust_kiuchi_HFB_7p5h"], m4["SFHo_1.2+1.5"]["illustrative_scaling"]["7.5h"]["HFB_scaled"]),
     )
     ep75 = t5["epoch_heating_and_dilution"][0]
     e5 = max(

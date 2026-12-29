@@ -272,6 +272,23 @@ def compute() -> dict:
         "finding": "Ratio stays within 0.41% across 96x in time, proving secular equilibrium 269Rf -> 269Db.",
     })
 
+    # AUD-13: Loffredo+26 Table 2 mass-conservation check on SFHo_M12980-12980_M1 (n=0)
+    lo26 = cat["loffredo2026"]
+    lo_sum = arb_from_str(lo26["M_dyn_1e3_Msun"]) + arb_from_str(lo26["M_wind_n0_1e3_Msun"])
+    ad_13, st_13 = classify_abs(lo_sum, arb_from_str(lo26["M_ej_n0_1e3_Msun"]), 0.005)
+    checks.append({
+        "id": "AUD-13",
+        "source": "arXiv:2610.37893v1 Table 2 (p. 6), SFHo_M12980-12980_M1",
+        "description": "Checks m_dyn + m_wind(n=0) = 1.208 + 8.111 vs printed total m_ej(n=0) = 9.319 [1e-3 M_sun].",
+        "computed_value": arb_to_float(lo_sum),
+        "reference_value": lo26["M_ej_n0_1e3_Msun"],
+        "metric": "abs_diff",
+        "value": ad_13,
+        "tolerance": 0.005,
+        "status": st_13,
+        "finding": "Component sum matches printed total 9.319e-3 M_sun exactly.",
+    })
+
     n_flagged = sum(1 for c in checks if c["status"] == "FLAGGED")
     n_match = sum(1 for c in checks if c["status"] == "MATCH")
 
@@ -293,6 +310,7 @@ def compute() -> dict:
         {"arxiv": "2611.34413v1", "note": "Sanchez-Fernandez et al. (25 Nov 2026); BSkG3 I: ~3,300 nuclei (80<=Z<=118), triaxial+octupole PES, least-action paths, WKB SF half-lives."},
         {"arxiv": "2612.36875v1", "note": "Sanchez-Fernandez et al. (22 Dec 2026); BSkG3 II: >1,000 axially symmetric PES, TDGCM+FELIX post-neutron FFDs for 90<=Z<=110."},
         {"arxiv": "2410.10958v1", "note": "Hayashi et al. (2024); prompt-BH-formation BNS merger jet simulation."},
+        {"arxiv": "2610.37893v1", "note": "Loffredo et al. (2026); MARTINI II: 8 3D GR BNS mergers with M1 neutrino transport (CC BY 4.0 tracers on Zenodo 10.5281/zenodo.23689688; SFHo_M12980-12980_M1 has 806 dyn + 2055 wind = 2861 tracers, m_ej(n=0)=9.319e-3 M_sun, X_{A>69}=0.456)."},
     ]
 
     return {

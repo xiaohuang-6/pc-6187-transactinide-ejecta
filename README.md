@@ -1,7 +1,7 @@
 # PC-6187: Transactinide Mass Fraction in 3D Compact-Object Merger Ejecta
 
 **Physics Commons problem:** [`PC-006187`](https://openrsi.foundation/openrsi-physics/commons/p/PC-006187/)  
-**Claim:** `partial result` (analytic theorems, published-inventory Bateman/secular-equilibrium analysis, cross-simulation conditional $F_{104}(t)$ envelopes, dilution/degeneracy Jacobian, and dynamic primary-source audit — **not** new multi-second 3D GR$\nu$RMHD simulations or a full $\sim 6{,}000$-nuclide reaction network).
+**Claim:** `partial result` (Revision 1: **direct 7,613-nuclide $Z\le 112$ FRDM/FRLDM $r$-process calculation on all 2,861 mass-weighted unbound tracers** from a 3D GR M1-neutrino BNS merger simulation, **former `"upper benchmark"` claim on Theorem 4 multiplicative scaling withdrawn**, plus analytic theorems, published-inventory Bateman/secular-equilibrium analysis, dilution/degeneracy Jacobian, and dynamic primary-source audit).
 
 ## Quick Verification
 
@@ -9,26 +9,28 @@
 bash verify.sh
 ```
 
-`verify.sh` refuses `PYTHONOPTIMIZE=1` (and Python scripts refuse `-O`), checks SHA-256 integrity and zero forbidden files/leaks via `src/build_manifest.py --verify`, compiles `src/transactinide_check.cpp` with `-std=c++17 -O2 -Wall -Wextra -Wpedantic -Werror`, asserts byte-identical C++17 replay and Python/Arb agreement (`T1–T5`), verifies all 5 theorems + dynamic primary-source audit + legacy audit, and runs a 30-test adversarial tamper/refusal/AST-hygiene suite.
+`verify.sh` (11 steps) refuses `PYTHONOPTIMIZE=1` (and Python scripts refuse `-O`), checks SHA-256 integrity and zero forbidden files/leaks via `src/build_manifest.py --verify`, compiles `src/transactinide_check.cpp` with `-std=c++17 -O2 -Wall -Wextra -Wpedantic -Werror`, asserts byte-identical C++17 replay and Python/Arb agreement (`T1–T5`), verifies all 5 theorems, aggregates all 2,861 3D BNS tracers (`src/analyze_bns3d_f104.py --verify`), compiles and replays the 7,613-nuclide C++17 $r$-process network offline on 3 representative trajectories (`src/replay_bns3d_sample.py`), runs the dynamic primary-source + legacy audits, and runs a 35-test adversarial tamper/refusal/AST-hygiene suite.
 
 ## Structure
 
-- `proof.md` — full derivations, tables, verified numbers, and scope statement.
-- `log.md` — chronological research & debugging log (including caught bugs).
+- `proof.md` — full derivations, tables, verified numbers, Revision 1 withdrawal/computation, and scope statement.
+- `log.md` — chronological research & debugging log (including Revision 1 and caught bugs).
 - `src/common.py` — 80-dps `python-flint`/`mpmath` setup, `-O`/`PYTHONOPTIMIZE` refusal guard, deterministic JSON writer.
-- `src/prove_theorem_1.py` — inclusion–exclusion, truncation bias, attribution simplex, Jensen failure.
-- `src/prove_theorem_2.py` — complete Holmbeck+23 Tables 1–4 inventory, Bateman/secular equilibrium, OLS half-lives, HFB/FRDM ratios.
-- `src/prove_theorem_3.py` — WKB fission-ladder sensitivity, mass-conserving 3-pool cyclic generator, BSkG3 SF-rms propagation, neutron budget.
-- `src/prove_theorem_4.py` — cross-simulation 3D ejecta partition synthesis, conditional $F_{104}(t)$ envelopes, log-variance leverage ranking.
-- `src/prove_theorem_5.py` — two-component heating-boost dilution, exact rank-1/non-degenerate Jacobians, identifiability floor.
-- `src/audit_primary_sources.py` — dynamic primary-source PDF audit (`12` calculated checks, `7` flagged, `5` matched, `17` manual readings; zero hardcoded verification booleans).
+- `src/bns3d_rprocess_f104.cpp` — zero-dependency ISO C++17 batch 7,613-nuclide ($Z \le 112$) implicit-Euler $r$-process network solver (reused from `PC-2007` Apache-2.0, with log-sum-exp nested 1D bisection NSE fallback).
+- `src/analyze_bns3d_f104.py` — 80-dps mass-weighted $F_{104}(t)$ aggregator and diagnostic validator across all 2,861 tracers.
+- `src/replay_bns3d_sample.py` — offline `-Werror` compile & 3-tracer deterministic replay test (`35731`, `24566`, `rosswog2012`).
+- `src/prove_theorem_1.py` .. `src/prove_theorem_5.py` — five certified analytical/numerical theorems (Theorem 4 explicitly withdraws `"upper benchmark"` labels).
+- `src/audit_primary_sources.py` — dynamic primary-source PDF audit (`13` calculated checks, `7` flagged, `6` matched, `18` manual readings; zero hardcoded verification booleans).
 - `src/audit_legacy.py` — structural audit of the superseded synthetic 4-reservoir toy model.
 - `src/transactinide_check.cpp` & `src/check_cpp_agreement.py` — independent zero-dependency ISO C++17 cross-check (incl. RK4 ODE & 500k deterministic SplitMix64 Monte Carlo).
-- `src/tamper_suite.py` — 30 adversarial tamper, refusal, and AST hygiene tests.
+- `src/tamper_suite.py` — 35 adversarial tamper, refusal, withdrawal-guard, and AST hygiene tests.
 - `src/build_manifest.py` & `manifest.json` — SHA-256 manifest, forbidden-extension check, and leak scanner.
+- `data/nuclear_inputs/` — BSD-3-Clause `WinNet`/published FRDM/FRLDM nuclear input tables (see `data/nuclear_inputs/README.md`).
+- `data/bns3d_sample_tracers/` — 2 CC-BY-4.0 Loffredo+26 sample tracers (`35731`, `24566`) + `traj_rosswog2012.dat` for offline replay.
+- `data/bns3d_sfho_per_tracer.tsv.gz`, `data/bns3d_rosswog_baseline.tsv`, `data/bns3d_f104_summary.json` — complete 2,861-tracer outputs & summary.
 - `data/` — transcribed primary-source tables (`holmbeck2023_tables.json`, `merger_ejecta_catalog.json`) and deterministic outputs.
 - `trace/events.jsonl` — redacted `pc-trace/1` provenance log.
 
-## Licensing
+## Licensing & Attribution
 
-Code: Apache-2.0. Text and data: CC BY 4.0. Zero third-party PDFs, `.tex` sources, or paper images are redistributed.
+Code: Apache-2.0. Text and data: CC BY 4.0. Nuclear input tables: BSD 3-Clause (`nuc-astro/WinNet`, Reichert et al. 2023, see `data/nuclear_inputs/README.md`). 3D BNS merger trajectories: **E. Loffredo et al. (2026)**, Zenodo `doi:10.5281/zenodo.23689688` (`arXiv:2610.37893v1`), CC BY 4.0. Zero third-party PDFs, `.tex` sources, or paper images are redistributed.

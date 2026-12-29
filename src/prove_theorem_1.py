@@ -143,7 +143,7 @@ def compute() -> dict:
     ml_a = arb_from_str(sp_runs["Long"]["M_tot_g"])
     frac_short = ms_a / ml_a
     frac_missed = flint.arb(1) - frac_short
-    # If F_104^(Delta) = 0.030 (Holmbeck HFB upper benchmark) and F_104^(s) = 0
+    # If F_104^(Delta) = 0.030 (Holmbeck HFB single-trajectory scale) and F_104^(s) = 0
     xmax_hfb = arb_from_str("0.030")
     max_bias_hfb = frac_missed * xmax_hfb
 

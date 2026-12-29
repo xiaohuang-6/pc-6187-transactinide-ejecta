@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""30-test adversarial tamper, refusal, and AST hygiene suite for PC-6187."""
+"""35-test adversarial tamper, refusal, and AST hygiene suite for PC-6187."""
 
 from __future__ import annotations
 
@@ -31,7 +31,7 @@ def copy_repo(dst: Path) -> None:
     shutil.copytree(
         REPO_ROOT,
         dst,
-        ignore=shutil.ignore_patterns(".git", "__pycache__", "*.pyc", "*.pyo"),
+        ignore=shutil.ignore_patterns(".git", "__pycache__", "*.pyc", "*.pyo", "nuclear_inputs", "bns3d_sample_tracers"),
     )
 
 
@@ -50,12 +50,14 @@ def main() -> int:
     passed = 0
     total = 0
 
-    def expect_fail(name: str, cmd: list[str], cwd: Path, env: dict | None = None) -> None:
+    def expect_fail(name: str, cmd: list[str], cwd: Path, env: dict | None = None, expected_rc: int | None = None) -> None:
         nonlocal passed, total
         total += 1
         r = run_cmd(cmd, cwd, env)
         if r.returncode == 0:
             raise AssertionError(f"TAMPER TEST FAILED (unexpected pass): {name}")
+        if expected_rc is not None and r.returncode != expected_rc:
+            raise AssertionError(f"TAMPER TEST FAILED (expected rc={expected_rc}, got {r.returncode}): {name}")
         passed += 1
 
     def expect_pass(name: str, cond: bool, msg: str) -> None:
@@ -67,10 +69,10 @@ def main() -> int:
     with tempfile.TemporaryDirectory(prefix="pc6187_tamper_") as td:
         base = Path(td)
 
-        # 1-2: Refusal of -O and PYTHONOPTIMIZE=1 on verify.sh and Python script
-        expect_fail("01_python_dash_O", ["python3", "-O", "src/prove_theorem_1.py", "--verify"], REPO_ROOT)
-        expect_fail("02_PYTHONOPTIMIZE_env", ["python3", "src/prove_theorem_2.py", "--verify"], REPO_ROOT, {"PYTHONOPTIMIZE": "1"})
-        expect_fail("03_verify_sh_PYTHONOPTIMIZE", ["bash", "verify.sh"], REPO_ROOT, {"PYTHONOPTIMIZE": "1"})
+        # 1-3: Refusal of -O and PYTHONOPTIMIZE=1 on verify.sh and Python scripts (must exit 2)
+        expect_fail("01_python_dash_O", ["python3", "-O", "src/prove_theorem_1.py", "--verify"], REPO_ROOT, expected_rc=2)
+        expect_fail("02_PYTHONOPTIMIZE_env", ["python3", "src/prove_theorem_2.py", "--verify"], REPO_ROOT, {"PYTHONOPTIMIZE": "1"}, expected_rc=2)
+        expect_fail("03_verify_sh_PYTHONOPTIMIZE", ["bash", "verify.sh"], REPO_ROOT, {"PYTHONOPTIMIZE": "1"}, expected_rc=2)
 
         # 4: AST audit ensuring zero hardcoded verified/confirmed booleans in audit_primary_sources.py
         src_text = (REPO_ROOT / "src/audit_primary_sources.py").read_text(encoding="utf-8")
@@ -197,8 +199,46 @@ def main() -> int:
                 lambda d: (d / "leak_test.txt").write_text("path=" + "/" + "pscratch" + "/fake/dir\n"),
                 ["python3", "-B", "src/build_manifest.py", "--verify"])
 
+        # 31-35: Revision 1 BNS 3D mass-weighted F_104 & upper-benchmark withdrawal guards
+        def tamper_gz_first_mass(d: Path) -> None:
+            import gzip
+            p = d / "data/bns3d_sfho_per_tracer.tsv.gz"
+            txt = gzip.open(p, "rt", encoding="utf-8").read()
+            lines = txt.splitlines()
+            for idx, ln in enumerate(lines):
+                if ln and not ln.startswith("#"):
+                    parts = ln.split("\t")
+                    parts[2] = "1.0"
+                    lines[idx] = "\t".join(parts)
+                    break
+            with gzip.open(p, "wt", encoding="utf-8") as f:
+                f.write("\n".join(lines) + "\n")
+
+        in_copy("31_bns3d_tampered_tracer_mass",
+                tamper_gz_first_mass,
+                ["python3", "-B", "src/analyze_bns3d_f104.py", "--verify"])
+        in_copy("32_bns3d_tampered_summary_json",
+                lambda d: mutate_json(d / "data/bns3d_f104_summary.json", lambda j: j["epochs"]["7.5h"].update({"F104_total": 0.01})),
+                ["python3", "-B", "src/analyze_bns3d_f104.py", "--verify"])
+        in_copy("33_bns3d_tampered_rosswog_baseline",
+                lambda d: (d / "data/bns3d_rosswog_baseline.tsv").write_text(
+                    (d / "data/bns3d_rosswog_baseline.tsv").read_text().replace("rosswog2012\t", "bad_id\t")),
+                ["python3", "-B", "src/analyze_bns3d_f104.py", "--verify"])
+        in_copy("34_t4_reverted_withdrawn_flag",
+                lambda d: mutate_json(d / "data/results_t4.json", lambda j: j.update({"upper_benchmark_claim_withdrawn": False})),
+                ["python3", "-B", "src/prove_theorem_4.py", "--verify"])
+
+        t4_j = json.loads((REPO_ROOT / "data/results_t4.json").read_text(encoding="utf-8"))
+        expect_pass(
+            "35_t4_upper_benchmark_withdrawn",
+            t4_j.get("upper_benchmark_claim_withdrawn") is True
+            and "illustrative_single_traj_scaling" in t4_j
+            and "conditional_F104_models" not in t4_j,
+            "Theorem 4 must withdraw 'upper benchmark' claim and rename conditional_F104_models",
+        )
+
     print(f"TAMPER_SUITE={passed}/{total} REJECTED_OR_PASSED")
-    require(passed == total and total >= 30, "Tamper suite incomplete")
+    require(passed == total and total >= 35, "Tamper suite incomplete")
     return 0
 
 

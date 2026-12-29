@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
-"""Theorem 4: Cross-simulation 3D merger ejecta partition synthesis and conditional
-F_104(t) projection envelopes + log-variance leverage budget across primary papers."""
+"""Theorem 4: Cross-simulation 3D merger ejecta partition synthesis, illustrative
+single-trajectory F_104(t) scaling (former 'upper benchmark' claim WITHDRAWN in
+Revision 1), and log-variance leverage budget across primary papers."""
 
 from __future__ import annotations
 
@@ -33,9 +34,10 @@ def compute() -> dict:
     x_hfb = {ep: arb_from_str(t2["epochs"][ep]["HFB"]["X_ge104_sum"]) for ep in epochs}
     x_frdm = {ep: arb_from_str(t2["epochs"][ep]["FRDM"]["X_ge104_sum"]) for ep in epochs}
 
-    # Conditional benchmark envelopes: F_104^(cond)(t) = f_fav * X_{>=104}^{Holmbeck+23}(t)
-    # Explicitly assumes favorable low-Ye dynamical component achieves Holmbeck+23 Rosswog trajectory
-    # and higher-Ye polar/post-merger component contributes ~0 (explicitly a conditional upper benchmark!).
+    # Illustrative single-trajectory scaling: F_104^(illust)(t) = f_fav * X_{>=104}^{Holmbeck+23}(t)
+    # REVISION 1: Former 'conditional upper benchmark' label is explicitly WITHDRAWN.
+    # Multiplying f_fav by a single-trajectory yield assumes without proof that no favorable
+    # trajectory yields more and that the remaining ejecta yield zero.
     models_out = []
 
     # 1. Wanajo et al. (2024) BHNS 1-2 s full 3D GRnuRMHD (dynamical Ye < 0.08 vs post-merger)
@@ -45,8 +47,8 @@ def compute() -> dict:
         f_fav = m_dyn / m_ej
         env = {
             ep: {
-                "HFB_cond": arb_to_float(f_fav * x_hfb[ep]),
-                "FRDM_cond": arb_to_float(f_fav * x_frdm[ep]),
+                "HFB_scaled": arb_to_float(f_fav * x_hfb[ep]),
+                "FRDM_scaled": arb_to_float(f_fav * x_frdm[ep]),
             }
             for ep in epochs
         }
@@ -59,7 +61,7 @@ def compute() -> dict:
             "M_fav_Msun": arb_to_float(m_dyn),
             "fav_criterion": "dynamical tidal ejecta Ye < 0.08",
             "f_fav": arb_to_float(f_fav),
-            "conditional_envelopes": env,
+            "illustrative_scaling": env,
         })
 
     # 2. Kiuchi et al. (2023) BNS 1.1 s full 3D GRnuRMHD (dynamical Ye_peak ~ 0.03 vs post-merger ~0.26-0.27)
@@ -77,10 +79,10 @@ def compute() -> dict:
         "M_fav_Msun": arb_to_float(m_dyn_k),
         "fav_criterion": "dynamical ejecta (Ye,peak ~ 0.03; post-merger Ye,peak ~ 0.26-0.27 excluded)",
         "f_fav": arb_to_float(f_fav_k),
-        "conditional_envelopes": {
+        "illustrative_scaling": {
             ep: {
-                "HFB_cond": arb_to_float(f_fav_k * x_hfb[ep]),
-                "FRDM_cond": arb_to_float(f_fav_k * x_frdm[ep]),
+                "HFB_scaled": arb_to_float(f_fav_k * x_hfb[ep]),
+                "FRDM_scaled": arb_to_float(f_fav_k * x_frdm[ep]),
             }
             for ep in epochs
         },
@@ -226,10 +228,11 @@ def compute() -> dict:
     ], key=lambda d: d["span_decades"], reverse=True)
 
     return {
-        "theorem": "T4_cross_simulation_3d_ejecta_conditional_F104_envelopes",
+        "theorem": "T4_cross_simulation_3d_ejecta_illustrative_scaling_and_variance_budget",
         "precision_dps": 80,
-        "scope_warning": "Conditional upper-benchmark envelopes multiply published 3D ejecta favorable-component mass fractions f_fav by Holmbeck+23 single-trajectory X_ge104(t). They are NOT self-consistent multi-second 3D GRnuRMHD + full-network predictions.",
-        "conditional_F104_models": models_out,
+        "upper_benchmark_claim_withdrawn": True,
+        "scope_warning": "WITHDRAWN AS UPPER BENCHMARKS (Revision 1): multiplying published favorable-component mass shares f_fav by Holmbeck+23 single-trajectory X_ge104(t) is strictly an illustrative single-trajectory scaling exercise, NOT an upper bound or benchmark, because neither max(X_fav) <= X_H23 nor X_remaining == 0 is proven. For actual mass-weighted 3D BNS F_104(t) computed via a 7,613-nuclide Z<=112 r-process network (FRDM/FRLDM inputs), see data/bns3d_f104_summary.json.",
+        "illustrative_single_traj_scaling": models_out,
         "kullmann2022_analysis": kull_analysis,
         "kullmann2022_neutrino_impact": nu_impact,
         "lund2024_analysis": lund_out,
