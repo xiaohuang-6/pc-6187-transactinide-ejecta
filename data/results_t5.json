@@ -1,0 +1,222 @@
+{
+  "benchmark_note": "Background heating uses reference power law q_bg(t) = 1e10 * (t/d)^(-1.3) erg/g/s (Metzger 2019) scaled to Holmbeck+23 Eq. (A1) M_ej = 0.005 M_sun (not a full PRISM background table). Holmbeck+23 Qdot_max_sum sums dominant-channel effective heating rates of Z>=104 isotopes.",
+  "degeneracy_bound": {
+    "half_span_sigma_lnX_floor": 3.762648399421802,
+    "ln_HFB_over_FRDM_7p5h": 7.525296798843604,
+    "note": "Because B_eq = 1 + (w1*X1)*q_she/q0, equal-background bolometric heating measures only F_104=w1*X1 (exact det J = 0). Breaking w1 vs X1 requires either unequal background q1_bg != q2_bg (det J = w1^2*X1*q_she*(q1_bg-q2_bg)/q_bg^2) or independent multi-angle/late-time constraints."
+  },
+  "epoch_heating_and_dilution": [
+    {
+      "Q_FRDM_over_Q_bg_at_w1": 0.008161915981899685,
+      "Q_HFB_over_Q_bg_at_w1": 17.395931429802975,
+      "Q_bg_Metzger_benchmark_erg_s": 4.5099412713425815e+41,
+      "Qdot_max_FRDM_erg_s": 3.680976174e+39,
+      "Qdot_max_HFB_erg_s": 7.8454629108714e+42,
+      "dilution_boost_curve": {
+        "0.01": {
+          "B_FRDM_vs_Metzger_bg": 1.000081619159819,
+          "B_HFB_vs_Metzger_bg": 1.1739593142980298
+        },
+        "0.05": {
+          "B_FRDM_vs_Metzger_bg": 1.000408095799095,
+          "B_HFB_vs_Metzger_bg": 1.8697965714901488
+        },
+        "0.10": {
+          "B_FRDM_vs_Metzger_bg": 1.00081619159819,
+          "B_HFB_vs_Metzger_bg": 2.7395931429802975
+        },
+        "0.39": {
+          "B_FRDM_vs_Metzger_bg": 1.0031831472329409,
+          "B_HFB_vs_Metzger_bg": 7.78441325762316
+        },
+        "0.43": {
+          "B_FRDM_vs_Metzger_bg": 1.0035096238722168,
+          "B_HFB_vs_Metzger_bg": 8.480250514815278
+        },
+        "0.56": {
+          "B_FRDM_vs_Metzger_bg": 1.0045706729498638,
+          "B_HFB_vs_Metzger_bg": 10.741721600689665
+        },
+        "0.69": {
+          "B_FRDM_vs_Metzger_bg": 1.0056317220275108,
+          "B_HFB_vs_Metzger_bg": 13.003192686564052
+        },
+        "1.00": {
+          "B_FRDM_vs_Metzger_bg": 1.0081619159818997,
+          "B_HFB_vs_Metzger_bg": 18.395931429802975
+        }
+      },
+      "epoch": "7.5h",
+      "t_days": 0.3125
+    },
+    {
+      "Q_FRDM_over_Q_bg_at_w1": 0.014247584322267753,
+      "Q_HFB_over_Q_bg_at_w1": 5.64642491942997,
+      "Q_bg_Metzger_benchmark_erg_s": 9.942049353490256e+40,
+      "Qdot_max_FRDM_erg_s": 1.416501865e+39,
+      "Qdot_max_HFB_erg_s": 5.613703521975e+41,
+      "dilution_boost_curve": {
+        "0.01": {
+          "B_FRDM_vs_Metzger_bg": 1.0001424758432227,
+          "B_HFB_vs_Metzger_bg": 1.0564642491942997
+        },
+        "0.05": {
+          "B_FRDM_vs_Metzger_bg": 1.0007123792161134,
+          "B_HFB_vs_Metzger_bg": 1.2823212459714985
+        },
+        "0.10": {
+          "B_FRDM_vs_Metzger_bg": 1.0014247584322267,
+          "B_HFB_vs_Metzger_bg": 1.564642491942997
+        },
+        "0.39": {
+          "B_FRDM_vs_Metzger_bg": 1.0055565578856844,
+          "B_HFB_vs_Metzger_bg": 3.2021057185776884
+        },
+        "0.43": {
+          "B_FRDM_vs_Metzger_bg": 1.0061264612585752,
+          "B_HFB_vs_Metzger_bg": 3.4279627153548873
+        },
+        "0.56": {
+          "B_FRDM_vs_Metzger_bg": 1.00797864722047,
+          "B_HFB_vs_Metzger_bg": 4.161997954880784
+        },
+        "0.69": {
+          "B_FRDM_vs_Metzger_bg": 1.0098308331823647,
+          "B_HFB_vs_Metzger_bg": 4.896033194406679
+        },
+        "1.00": {
+          "B_FRDM_vs_Metzger_bg": 1.0142475843222678,
+          "B_HFB_vs_Metzger_bg": 6.64642491942997
+        }
+      },
+      "epoch": "1d",
+      "t_days": 1.0
+    },
+    {
+      "Q_FRDM_over_Q_bg_at_w1": 0.01701916848028051,
+      "Q_HFB_over_Q_bg_at_w1": 9.981758201818993,
+      "Q_bg_Metzger_benchmark_erg_s": 7.922248531485113e+39,
+      "Qdot_max_FRDM_erg_s": 1.348300825e+38,
+      "Qdot_max_HFB_erg_s": 7.9077969256e+40,
+      "dilution_boost_curve": {
+        "0.01": {
+          "B_FRDM_vs_Metzger_bg": 1.0001701916848027,
+          "B_HFB_vs_Metzger_bg": 1.09981758201819
+        },
+        "0.05": {
+          "B_FRDM_vs_Metzger_bg": 1.000850958424014,
+          "B_HFB_vs_Metzger_bg": 1.4990879100909495
+        },
+        "0.10": {
+          "B_FRDM_vs_Metzger_bg": 1.0017019168480281,
+          "B_HFB_vs_Metzger_bg": 1.9981758201818993
+        },
+        "0.39": {
+          "B_FRDM_vs_Metzger_bg": 1.0066374757073093,
+          "B_HFB_vs_Metzger_bg": 4.892885698709407
+        },
+        "0.43": {
+          "B_FRDM_vs_Metzger_bg": 1.0073182424465206,
+          "B_HFB_vs_Metzger_bg": 5.292156026782167
+        },
+        "0.56": {
+          "B_FRDM_vs_Metzger_bg": 1.009530734348957,
+          "B_HFB_vs_Metzger_bg": 6.589784593018636
+        },
+        "0.69": {
+          "B_FRDM_vs_Metzger_bg": 1.0117432262513935,
+          "B_HFB_vs_Metzger_bg": 7.887413159255105
+        },
+        "1.00": {
+          "B_FRDM_vs_Metzger_bg": 1.0170191684802805,
+          "B_HFB_vs_Metzger_bg": 10.981758201818993
+        }
+      },
+      "epoch": "1wk",
+      "t_days": 7.0
+    },
+    {
+      "Q_FRDM_over_Q_bg_at_w1": 6.546988212996106e-05,
+      "Q_HFB_over_Q_bg_at_w1": 1.4826320115323872,
+      "Q_bg_Metzger_benchmark_erg_s": 1.1945883733951137e+39,
+      "Qdot_max_FRDM_erg_s": 7.820956e+34,
+      "Qdot_max_HFB_erg_s": 1.771134963e+39,
+      "dilution_boost_curve": {
+        "0.01": {
+          "B_FRDM_vs_Metzger_bg": 1.0000006546988214,
+          "B_HFB_vs_Metzger_bg": 1.0148263201153238
+        },
+        "0.05": {
+          "B_FRDM_vs_Metzger_bg": 1.0000032734941064,
+          "B_HFB_vs_Metzger_bg": 1.0741316005766193
+        },
+        "0.10": {
+          "B_FRDM_vs_Metzger_bg": 1.000006546988213,
+          "B_HFB_vs_Metzger_bg": 1.1482632011532388
+        },
+        "0.39": {
+          "B_FRDM_vs_Metzger_bg": 1.0000255332540307,
+          "B_HFB_vs_Metzger_bg": 1.578226484497631
+        },
+        "0.43": {
+          "B_FRDM_vs_Metzger_bg": 1.000028152049316,
+          "B_HFB_vs_Metzger_bg": 1.6375317649589265
+        },
+        "0.56": {
+          "B_FRDM_vs_Metzger_bg": 1.0000366631339928,
+          "B_HFB_vs_Metzger_bg": 1.830273926458137
+        },
+        "0.69": {
+          "B_FRDM_vs_Metzger_bg": 1.0000451742186696,
+          "B_HFB_vs_Metzger_bg": 2.0230160879573473
+        },
+        "1.00": {
+          "B_FRDM_vs_Metzger_bg": 1.0000654698821299,
+          "B_HFB_vs_Metzger_bg": 2.482632011532387
+        }
+      },
+      "epoch": "1mo",
+      "t_days": 30.0
+    }
+  ],
+  "precision_dps": 80,
+  "sympy_residuals": {
+    "det_equal_background": "0",
+    "det_unequal_background_residual": "0",
+    "scaling_invariance_B_eq": "0",
+    "scaling_invariance_F104": "0"
+  },
+  "theorem": "T5_two_component_dilution_degeneracy_and_heating_bounds",
+  "w_fav_detection_thresholds_at_7p5h": [
+    {
+      "FRDM_reachable_within_w_le_1": false,
+      "delta_req": 0.05,
+      "w_fav_min_FRDM": 6.12601258220285,
+      "w_fav_min_HFB": 0.0028742352889675822
+    },
+    {
+      "FRDM_reachable_within_w_le_1": false,
+      "delta_req": 0.1,
+      "w_fav_min_FRDM": 12.2520251644057,
+      "w_fav_min_HFB": 0.0057484705779351645
+    },
+    {
+      "FRDM_reachable_within_w_le_1": false,
+      "delta_req": 0.25,
+      "w_fav_min_FRDM": 30.63006291101425,
+      "w_fav_min_HFB": 0.01437117644483791
+    },
+    {
+      "FRDM_reachable_within_w_le_1": false,
+      "delta_req": 0.5,
+      "w_fav_min_FRDM": 61.2601258220285,
+      "w_fav_min_HFB": 0.02874235288967582
+    },
+    {
+      "FRDM_reachable_within_w_le_1": false,
+      "delta_req": 1.0,
+      "w_fav_min_FRDM": 122.520251644057,
+      "w_fav_min_HFB": 0.05748470577935164
+    }
+  ]
+}

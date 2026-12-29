@@ -1,0 +1,192 @@
+{
+  "barrier_shift_for_holmbeck_7p5h_ratio": {
+    "WKB_hill_wheeler": [
+      {
+        "K_bottleneck_steps": 1,
+        "delta_Bf_MeV_per_step_WKB": 0.8383817286387031,
+        "hbar_omega_f_MeV": 0.7
+      },
+      {
+        "K_bottleneck_steps": 3,
+        "delta_Bf_MeV_per_step_WKB": 0.27946057621290105,
+        "hbar_omega_f_MeV": 0.7
+      },
+      {
+        "K_bottleneck_steps": 5,
+        "delta_Bf_MeV_per_step_WKB": 0.16767634572774062,
+        "hbar_omega_f_MeV": 0.7
+      },
+      {
+        "K_bottleneck_steps": 10,
+        "delta_Bf_MeV_per_step_WKB": 0.08383817286387031,
+        "hbar_omega_f_MeV": 0.7
+      },
+      {
+        "K_bottleneck_steps": 14,
+        "delta_Bf_MeV_per_step_WKB": 0.059884409188478795,
+        "hbar_omega_f_MeV": 0.7
+      }
+    ],
+    "bohr_wheeler_thermal": [
+      {
+        "T_GK": 0.5,
+        "delta_Bf_MeV_3_steps": 0.10807998401849518,
+        "delta_Bf_MeV_single_step": 0.32423995205548556,
+        "kT_MeV": 0.04308666631
+      },
+      {
+        "T_GK": 1.0,
+        "delta_Bf_MeV_3_steps": 0.21615996803699036,
+        "delta_Bf_MeV_single_step": 0.6484799041109711,
+        "kT_MeV": 0.08617333262
+      },
+      {
+        "T_GK": 1.5,
+        "delta_Bf_MeV_3_steps": 0.32423995205548556,
+        "delta_Bf_MeV_single_step": 0.9727198561664566,
+        "kT_MeV": 0.12925999893
+      }
+    ],
+    "ln_target_ratio": 7.525296798843604,
+    "target_ratio_HFB_over_FRDM": 1854.363517371927
+  },
+  "bskg3_2025_sf_uncertainty_propagation": {
+    "GS_N_d": 107,
+    "GS_f_rms": 1100.0,
+    "GS_log10_f_rms_dex": 3.041392685158225,
+    "Isomer_N_d": 29,
+    "Isomer_f_rms": 5300.0,
+    "Isomer_log10_f_rms_dex": 3.724275869600789,
+    "X_T_star_hi_GS_rms": 0.9654768870684611,
+    "X_T_star_lo_GS_rms": 0.00034078904022446637,
+    "X_T_star_nominal": 0.2702702702702703,
+    "X_T_star_span_dex_GS_rms": 3.452256262084462,
+    "cyclic_l_fT_base_per_s": 2.0
+  },
+  "cyclic_model_note": "Effective 3-pool mass-conserving kinetic model (NOT a full ~6000-nuclide reaction network), demonstrating exact Perron-Frobenius steady state, spectral gap, and fission-rate sensitivity.",
+  "fission_cycling_cases": {
+    "X_T_star_high_over_low": 308.4871794871795,
+    "high_barrier_lfT_0p2": {
+      "X_A_star": 0.12307692307692308,
+      "X_A_t": 0.3337385910864433,
+      "X_S_star": 0.1076923076923077,
+      "X_S_t": 0.23391033155308413,
+      "X_T_star": 0.7692307692307693,
+      "X_T_t": 0.4323510773604725,
+      "mass_sum_err": 0.0,
+      "rates_per_s": {
+        "l_bT": 0.04,
+        "l_fA": 0.5,
+        "l_fT": 0.2,
+        "r_AT": 1.5,
+        "r_SA": 2.0
+      },
+      "spectral_gap_per_s": 1.3490265893041447,
+      "t_eval_s": 1.0
+    },
+    "low_barrier_lfT_300": {
+      "X_A_star": 0.4987781564292245,
+      "X_A_t": 0.48973299066387815,
+      "X_S_star": 0.4987282852630704,
+      "X_S_t": 0.5078192833613053,
+      "X_T_star": 0.0024935583077050952,
+      "X_T_t": 0.002447725974816531,
+      "mass_sum_err": 0.0,
+      "rates_per_s": {
+        "l_bT": 0.04,
+        "l_fA": 0.5,
+        "l_fT": 300.0,
+        "r_AT": 1.5,
+        "r_SA": 2.0
+      },
+      "spectral_gap_per_s": 4.009931423568349,
+      "t_eval_s": 1.0
+    },
+    "mid_barrier_lfT_20": {
+      "X_A_star": 0.48231046931407945,
+      "X_A_t": 0.47495369841645,
+      "X_S_star": 0.4815884476534296,
+      "X_S_t": 0.4896412424643262,
+      "X_T_star": 0.036101083032490974,
+      "X_T_t": 0.03540505911922373,
+      "mass_sum_err": 0.0,
+      "rates_per_s": {
+        "l_bT": 0.04,
+        "l_fA": 0.5,
+        "l_fT": 20.0,
+        "r_AT": 1.5,
+        "r_SA": 2.0
+      },
+      "spectral_gap_per_s": 4.185435557735198,
+      "t_eval_s": 1.0
+    }
+  },
+  "precision_dps": 80,
+  "stoichiometric_neutron_budget": {
+    "formula": "R_n = Z_s / Y_e - A_s; first-pass Ye_crit(A_target) = Z_s / A_target (upper bound assuming zero fission/beta-n loss)",
+    "seeds": [
+      {
+        "A_s": 78,
+        "R_n_at_Ye_0p05": 482.0,
+        "R_n_at_Ye_0p10": 202.0,
+        "R_n_at_Ye_0p20": 62.0,
+        "R_n_needed_for_A272": 194,
+        "Ye_crit_first_pass_A272": 0.10294117647058823,
+        "Ye_crit_first_pass_A280": 0.1,
+        "Z_s": 28,
+        "seed": "NSE_low_s_78Ni_like"
+      },
+      {
+        "A_s": 80,
+        "R_n_at_Ye_0p05": 520.0,
+        "R_n_at_Ye_0p10": 220.0,
+        "R_n_at_Ye_0p20": 70.0,
+        "R_n_needed_for_A272": 192,
+        "Ye_crit_first_pass_A272": 0.11029411764705882,
+        "Ye_crit_first_pass_A280": 0.10714285714285714,
+        "Z_s": 30,
+        "seed": "NSE_mod_s_80Zn_like"
+      },
+      {
+        "A_s": 90,
+        "R_n_at_Ye_0p05": 630.0,
+        "R_n_at_Ye_0p10": 270.0,
+        "R_n_at_Ye_0p20": 90.0,
+        "R_n_needed_for_A272": 182,
+        "Ye_crit_first_pass_A272": 0.1323529411764706,
+        "Ye_crit_first_pass_A280": 0.12857142857142856,
+        "Z_s": 36,
+        "seed": "NSE_high_s_90Kr_like"
+      },
+      {
+        "A_s": 118,
+        "R_n_at_Ye_0p05": 802.0,
+        "R_n_at_Ye_0p10": 342.0,
+        "R_n_at_Ye_0p20": 112.0,
+        "R_n_needed_for_A272": 154,
+        "Ye_crit_first_pass_A272": 0.16911764705882354,
+        "Ye_crit_first_pass_A280": 0.16428571428571428,
+        "Z_s": 46,
+        "seed": "NSE_heavy_118Pd_like"
+      }
+    ]
+  },
+  "sympy_residuals": {
+    "charpoly_residual": "0",
+    "dlnP_dBf_identity": "0",
+    "generator_col_sums": [
+      "0",
+      "0",
+      "0"
+    ],
+    "matrix_tree_denom_residual": "0",
+    "neutron_to_seed_residual": "0",
+    "stationary_norm": "0",
+    "stationary_residual": [
+      "0",
+      "0",
+      "0"
+    ]
+  },
+  "theorem": "T3_fission_ladder_cyclic_generator_neutron_budget"
+}

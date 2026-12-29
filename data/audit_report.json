@@ -1,0 +1,227 @@
+{
+  "audit": "dynamic_primary_source_pdf_audit_PC6187",
+  "checked_by_calculation": [
+    {
+      "Ye_mean_long_table1": 0.146,
+      "computed_value": 0.275219917213488,
+      "description": "Tests whether 0.146 equals Long ejecta mass fraction M_ej/M_disk (0.2752) or mass-weighted mean electron fraction Ye (0.146).",
+      "finding": "0.146 is mean Ye (not ejecta mass fraction); actual M_ej/M_disk = 0.2752 (prose rounds to ~27%).",
+      "id": "AUD-01",
+      "metric": "rel_diff",
+      "reference_value": 0.146,
+      "source": "arXiv:2309.07966 Table 1 (p. 5) vs PC-6187 settled[0]",
+      "status": "FLAGGED",
+      "tolerance": 0.05,
+      "value": 0.8850679261197809
+    },
+    {
+      "computed_value": 6.567e+31,
+      "description": "Compares Table 1 Long total mass (6.567e31 g) to prose value (6.46e31 g).",
+      "finding": "Table 1 vs prose differ by ~1.66% (and N*M_tracer = 6.565e31 g agrees with Table 1 to 0.03%).",
+      "id": "AUD-02",
+      "metric": "rel_diff",
+      "reference_value": 6.46e+31,
+      "source": "arXiv:2309.07966 Table 1 vs Sec. 2.3 prose (p. 5)",
+      "status": "FLAGGED",
+      "tolerance": 0.01,
+      "value": 0.01656346749226006
+    },
+    {
+      "computed_value": 14.292088042831647,
+      "description": "Compares exact (rho_long/rho_short)^2 = (7.75e5/2.05e5)^2 to prose '~16 times faster'.",
+      "finding": "Exact ratio is 3.780x (squared 14.29x), ~10.7% below rounded prose '~16x'.",
+      "id": "AUD-03",
+      "metric": "rel_diff",
+      "reference_value": 16.0,
+      "rho_ratio_exact": 3.7804878048780486,
+      "source": "arXiv:2309.07966 Table 1 vs Sec. 3 prose (p. 7)",
+      "status": "FLAGGED",
+      "tolerance": 0.05,
+      "value": 0.106744497323022
+    },
+    {
+      "computed_value": 3.716823406478579,
+      "description": "Checks Short ejecta percentage of accreted mass against prose '3.7%'.",
+      "finding": "Exact ratio matches rounded prose '3.7%'.",
+      "id": "AUD-04",
+      "metric": "rel_diff",
+      "reference_value": 3.7,
+      "source": "arXiv:2309.07966 Table 1 vs Sec. 2.3 prose (p. 5)",
+      "status": "MATCH",
+      "tolerance": 0.02,
+      "value": 0.004546866615832133
+    },
+    {
+      "computed_value": 0.02946655754573,
+      "description": "Compares sum of printed HFB Z>=104 mass fractions at 7.5 h to rounded prose 3.0e-2.",
+      "finding": "Sum of printed HFB Table 1 rows agrees within 2-sig-fig rounding of 3.0e-2.",
+      "id": "AUD-05",
+      "metric": "rel_diff",
+      "reference_value": 0.03,
+      "source": "arXiv:2304.02125 Table 1 (pp. 11-12) vs Sec. 2 prose (p. 3)",
+      "status": "MATCH",
+      "tolerance": 0.03,
+      "value": 0.017781415142333334
+    },
+    {
+      "computed_value": 1.589038895e-05,
+      "description": "Compares sum of printed FRDM Z>=104 mass fractions at 7.5 h to rounded prose 1.6e-5.",
+      "finding": "Sum of printed FRDM Table 1 rows agrees within 2-sig-fig rounding of 1.6e-5.",
+      "id": "AUD-06",
+      "metric": "rel_diff",
+      "reference_value": 1.6e-05,
+      "source": "arXiv:2304.02125 Table 1 (pp. 11-12) vs Sec. 2 prose (p. 3)",
+      "status": "MATCH",
+      "tolerance": 0.03,
+      "value": 0.006850690625
+    },
+    {
+      "computed_value": 100.1,
+      "description": "Checks sum of reported angular actinide mass percentages (36.7 + 60.6 + 2.80) vs 100.0%.",
+      "finding": "Rounding excess of +0.10% across the 3 printed cuts (36.7 + 60.6 + 2.80 = 100.10%).",
+      "id": "AUD-07",
+      "metric": "abs_diff",
+      "reference_value": 100.0,
+      "source": "arXiv:2311.05796 Table 1 (p. 6), disk b100",
+      "status": "FLAGGED",
+      "tolerance": 0.05,
+      "value": 0.1
+    },
+    {
+      "computed_value": 2.0,
+      "description": "Checks Eq+Mid+Pol mass sum (1.35+0.45+0.20 = 2.00) vs Total (1.99) [1e-3 M_sun].",
+      "finding": "0.01e-3 M_sun rounding difference across 2-decimal printed columns.",
+      "id": "AUD-08",
+      "metric": "abs_diff",
+      "reference_value": 1.99,
+      "source": "arXiv:2109.02509 Table 1 (p. 5), DD2-135135",
+      "status": "FLAGGED",
+      "tolerance": 0.005,
+      "value": 0.01
+    },
+    {
+      "computed_value": 5.371287128712871,
+      "description": "Checks whether printed 56Ni% (5.5%) uses grid M_ej (8.08e-3) or tracer mass (7.91e-3).",
+      "finding": "Grid denominator yields 5.37% (off by 0.13 pts); tracer denominator yields 5.49% -> rounds cleanly to printed 5.5%.",
+      "id": "AUD-09",
+      "metric": "abs_diff",
+      "reference_value": 5.5,
+      "source": "arXiv:2608.10100 Table II (p. 7), BLh_q1.43",
+      "status": "FLAGGED",
+      "tolerance": 0.05,
+      "tracer_abs_diff": 0.01327433628318584,
+      "tracer_denominator_value": 5.486725663716814,
+      "value": 0.12871287128712872
+    },
+    {
+      "computed_value": 55.714285714285715,
+      "description": "Checks dynamical mass fraction 0.039/0.070 vs reported '56%'.",
+      "finding": "Exact ratio 55.71% rounds cleanly to reported 56%.",
+      "id": "AUD-10",
+      "metric": "abs_diff",
+      "reference_value": 56.0,
+      "source": "arXiv:2212.04507 p. 2, Q4B5H-DD2",
+      "status": "MATCH",
+      "tolerance": 0.5,
+      "value": 0.2857142857142857
+    },
+    {
+      "computed_value": 21.0,
+      "description": "Measures days elapsed after PC-6187 checked date to BSkG3 II fission-yield release (90<=Z<=110).",
+      "finding": "BSkG3 II appeared 21 days after PC-6187 checked=2026-12-01, extending microscopic TDGCM+FELIX FFDs to Z<=110.",
+      "id": "AUD-11",
+      "metric": "abs_diff_days",
+      "reference_value": 0.0,
+      "source": "arXiv:2612.36875v1 (BSkG3 II, 22 Dec 2026) vs PC-6187 checked=2026-12-01",
+      "status": "FLAGGED",
+      "tolerance": 0.5,
+      "value": 21.0
+    },
+    {
+      "computed_value": 5.9901985884855234e-05,
+      "description": "Checks fractional spread of 269Db/269Rf across 7.5 h to 1 mo (96x in time).",
+      "finding": "Ratio stays within 0.41% across 96x in time, proving secular equilibrium 269Rf -> 269Db.",
+      "id": "AUD-12",
+      "metric": "rel_spread",
+      "reference_value": 5.9757330637007076e-05,
+      "source": "arXiv:2304.02125 Tables 1-4 (pp. 11-14), HFB 269Db/269Rf",
+      "status": "MATCH",
+      "tolerance": 0.01,
+      "value": 0.004051107144584253
+    }
+  ],
+  "manual_reading_only": [
+    {
+      "arxiv": "2304.02125v2",
+      "note": "Holmbeck et al. (2023) ApJL 951, L13 (card source 1); single Rosswog 1.4+1.4 M_sun trajectory; HFB-27/14, DZ/KTUY, FRDM2012/FRLDM; Mumpower+15 beta rates."
+    },
+    {
+      "arxiv": "2309.07966v1",
+      "note": "Sprouse et al. (2024) ApJ 962, 79 (card source 2/3, DOI 10.3847/1538-4357/ad1819); single Fishbone-Moncrief torus (M_BH=2.58 M_sun, a=0.69, M_d=0.12 M_sun); FRDM+CoH3 only; reports negligible Z>103 kilonova impact."
+    },
+    {
+      "arxiv": "2608.10100v1",
+      "note": "Longo Micchi et al. (2026) (settled[1]); 1 s 3D GRHD tracking of NR BNS dynamical ejecta with EOS outside NSE; widens 90% Z=56,79 polar region from |theta|<=15 deg to <=30 deg; no multi-s GRMHD disk winds or self-consistent neutrino transport."
+    },
+    {
+      "arxiv": "2211.07637v2",
+      "note": "Kiuchi et al. (2023) PRL 131, 011401; 1.1 s BNS GRnuRMHD (Fugaku, ~85M CPU-h), SFHo 1.2+1.5 M_sun; M_dyn=6e-3, M_post=8e-3, M_torus=2e-3 M_sun."
+    },
+    {
+      "arxiv": "2111.04621v2",
+      "note": "Hayashi et al. (2022) PRD 106, 023008; seconds-long BHNS GRnuRMHD base runs; post-merger viscous outflow sets in at 300-500 ms."
+    },
+    {
+      "arxiv": "2212.04507v2",
+      "note": "Wanajo et al. (2024) PRL 133, 241201; nucleosynthesis on Hayashi+22 BHNS runs; post-merger ejecta contribute ~0.1-10% to lanthanides/actinides."
+    },
+    {
+      "arxiv": "2212.10691v2",
+      "note": "Curtis et al. (2023); 4 BHNS post-merger disks with full GRnuRMHD; virtually all ejecta have Ye >= 0.2 (peaking 0.2-0.4)."
+    },
+    {
+      "arxiv": "2311.05796v1",
+      "note": "Lund et al. (2024); 3D GRnuRMHD disk outflows at beta=10,30,100 (~125-130 ms); angular cuts eq<=15 deg, int 15-45 deg, pol>=45 deg."
+    },
+    {
+      "arxiv": "2109.02509v2",
+      "note": "Kullmann et al. (2022) MNRAS 510, 2804; 5 BNS dynamical models with ILEAS weak processes and Marketin+16 beta rates (HFB-21, Z<=110)."
+    },
+    {
+      "arxiv": "1904.03733v2",
+      "note": "Giuliani et al. (2020) PRC 102, 045804; compares BCPM, FRDM, HFB fission barriers and translead r-process yields."
+    },
+    {
+      "arxiv": "1704.00554v2",
+      "note": "Giuliani et al. (2018) PRC 97, 034323; BCPM static fission properties for 3,640 superheavy nuclei."
+    },
+    {
+      "arxiv": "1807.06662v2",
+      "note": "Holmbeck et al. (2019) ApJ 870, 23; actinide production and fission cycling in NSM dynamical ejecta."
+    },
+    {
+      "arxiv": "1911.07766v2",
+      "note": "Vassh et al. (2020) ApJ 896, 28; FRLDM fission yields and co-production of light/heavy r-process elements."
+    },
+    {
+      "arxiv": "2508.16240v1",
+      "note": "Sanchez-Fernandez et al. (2025); BSkG3 SF half-lives benchmarked on 107 GS (f_rms=1.1e3) and 29 isomer (f_rms=5.3e3) measured values."
+    },
+    {
+      "arxiv": "2611.34413v1",
+      "note": "Sanchez-Fernandez et al. (25 Nov 2026); BSkG3 I: ~3,300 nuclei (80<=Z<=118), triaxial+octupole PES, least-action paths, WKB SF half-lives."
+    },
+    {
+      "arxiv": "2612.36875v1",
+      "note": "Sanchez-Fernandez et al. (22 Dec 2026); BSkG3 II: >1,000 axially symmetric PES, TDGCM+FELIX post-neutron FFDs for 90<=Z<=110."
+    },
+    {
+      "arxiv": "2410.10958v1",
+      "note": "Hayashi et al. (2024); prompt-BH-formation BNS merger jet simulation."
+    }
+  ],
+  "n_checked_by_calculation": 12,
+  "n_flagged": 7,
+  "n_manual_reading_only": 17,
+  "n_match": 5
+}

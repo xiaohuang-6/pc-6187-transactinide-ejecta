@@ -1,0 +1,71 @@
+{
+  "jensen_illustrations_parametric_sigmoid": {
+    "cases": [
+      {
+        "F104_at_mean_Ye": 0.0001441425866147855,
+        "F104_exact_mixture": 0.011888319083002039,
+        "case": "bimodal_BNS_like_0.05_and_0.30",
+        "underestimate_factor": 82.47610482232452,
+        "ye_mean": 0.2
+      },
+      {
+        "F104_at_mean_Ye": 0.003576087660663527,
+        "F104_exact_mixture": 0.01899339665930618,
+        "case": "bimodal_BHNS_like_0.10_and_0.35",
+        "underestimate_factor": 5.311222336138718,
+        "ye_mean": 0.15
+      },
+      {
+        "F104_at_mean_Ye": 0.021931757358900145,
+        "F104_exact_mixture": 0.01583479814675396,
+        "case": "bimodal_concave_0.05_and_0.16",
+        "underestimate_factor": 0.7220031613348132,
+        "ye_mean": 0.105
+      }
+    ],
+    "note": "Parametric threshold curve illustrating exact convexity/Jensen theorem; not a nuclear network table.",
+    "parameters": {
+      "X_max": 0.03,
+      "Ye_c": 0.12,
+      "width_1_over_k": 0.015
+    }
+  },
+  "kiuchi2023_postmerger_dilution": {
+    "dilution_factor_Mtot_over_Mdyn": 2.3333333333333335,
+    "w_dyn": 0.42857142857142855,
+    "w_post": 0.5714285714285714
+  },
+  "lund2024_b10_overlap_demo_on_X_Act": {
+    "F_naive_sum": 0.0030744,
+    "F_overlap_p": 0.00050424,
+    "F_polar_p": 0.00050424,
+    "F_union_exact": 0.00257016,
+    "F_wind_p_union_i": 0.00257016,
+    "note": "Uses verbatim Lund+24 Table 1 X_Act to demonstrate exact inclusion-exclusion on overlapping wind/polar subsets.",
+    "relative_overcount": 0.19619012045942666
+  },
+  "precision_dps": 80,
+  "sprouse2024_truncation_bound": {
+    "M_long_1p2s_g": 6.567e+31,
+    "M_short_0p12s_g": 3.557e+30,
+    "M_short_over_M_long": 0.05416476320998934,
+    "log10_mass_ratio": 1.2662831511018138,
+    "mass_ratio_long_over_short": 18.4621872364352,
+    "max_abs_F104_bias_if_X_bounded_by_0p030": 0.02837505710370032,
+    "max_abs_F104_bias_if_X_bounded_by_1": 0.9458352367900107,
+    "missed_mass_fraction": 0.9458352367900107
+  },
+  "sympy_residuals": {
+    "attribution_simplex": "0",
+    "dF_dX1": "0",
+    "dF_dw1": "0",
+    "dF_dw2": "0",
+    "euler_homogeneity": "0",
+    "inclusion_exclusion": "0",
+    "naive_overcount": "0",
+    "sigmoid_d2_identity": "0",
+    "truncation_bias": "0",
+    "union_mass": "0"
+  },
+  "theorem": "T1_partition_inclusion_exclusion_truncation_jensen"
+}
