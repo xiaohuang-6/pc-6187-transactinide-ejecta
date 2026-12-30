@@ -9,8 +9,8 @@
       "sha256": "04a8e6cf6a76b60032163889c81fe3239f603228723c44a0b92f95ad45d86dba"
     },
     "README.md": {
-      "bytes": 4055,
-      "sha256": "7d149df48953bc18574e3ae6a593480d4e67262a4b91cd6df01ce262c9344d1f"
+      "bytes": 4800,
+      "sha256": "b34b056979e42f6f089266680d0a72eed8929d30ac8fb9321fcaf86dc3984ca3"
     },
     "check_output.txt": {
       "bytes": 1453,
@@ -21,12 +21,12 @@
       "sha256": "0df6ebc01209d5534e9a3578def79147983054702826a65fd964d7bd6c1325cd"
     },
     "data/bns3d_f104_summary.json": {
-      "bytes": 13669,
-      "sha256": "7f996a6167e475acccf3a02eb88a7c9e2499e4db54e6b47b86b0ce21c615356b"
+      "bytes": 29752,
+      "sha256": "baedad692cb60ecd0babb0cbd089ad221eda0289bc2a0f15991f69a79dfa434e"
     },
     "data/bns3d_rosswog_baseline.tsv": {
-      "bytes": 978,
-      "sha256": "17189bf738d66d990a800835ad1eddc67a69c63662021a6c32e05f9220807b4f"
+      "bytes": 1569,
+      "sha256": "5fa1939650f8fca69af3632f727f43935cc1f19f944aa6fd82ba5dfb1d95a8cc"
     },
     "data/bns3d_sample_tracers/README.md": {
       "bytes": 1325,
@@ -45,8 +45,12 @@
       "sha256": "a8d4ad1027d77526ec891352fed03c7482af216936c069bea17bb212a1fc218a"
     },
     "data/bns3d_sfho_per_tracer.tsv.gz": {
-      "bytes": 329597,
-      "sha256": "96d25658ebd85228e6641fc4bf27de331a066e0f5ce4833bd0efca301dc5bea8"
+      "bytes": 449500,
+      "sha256": "aa02f4139de955849fc99492eb9f9894bfbe5a8a393da288da51f0db3e1d51f0"
+    },
+    "data/bns3d_step_study.tsv": {
+      "bytes": 4753,
+      "sha256": "a438e04b48cf00f217d8a049b8e3f50ecdf36b3a6fcad485535bfe2fab6047a1"
     },
     "data/cpp_results.json": {
       "bytes": 1648,
@@ -133,16 +137,16 @@
       "sha256": "2a7b22f4d6c42f35a132a33a9ba4f8dba809c1a058c557d9229d833fd7af246b"
     },
     "log.md": {
-      "bytes": 7192,
-      "sha256": "aa4f6453d18e0834ed02d46b2e9bf14b0c886f5520f9a66861fc5afbe0fdc6a5"
+      "bytes": 10258,
+      "sha256": "0a2f892eca199fae5b326daa05c9b7b45a26f0151e336bff2b02ca30965a043f"
     },
     "proof.md": {
-      "bytes": 26870,
-      "sha256": "7b05571dda6d5bbae60ea45cd96924f20eddf4cc4150235fd13d677986daf4e1"
+      "bytes": 33829,
+      "sha256": "2cdeb8c07b2cb914f80648660e561226bab4f83117e5546623eb26bb806f182f"
     },
     "src/analyze_bns3d_f104.py": {
-      "bytes": 16140,
-      "sha256": "02156f3294e4d42ab6cc2aae7db07b024d600883bf84f206a42fbfdb95fc64f8"
+      "bytes": 25034,
+      "sha256": "aaf7c08a0a3c1c28b1120ec3a7ec4b1af5f9b867699baba0278e9acd8b6f32d0"
     },
     "src/audit_legacy.py": {
       "bytes": 3122,
@@ -153,8 +157,8 @@
       "sha256": "0fced852fe5eae2dd00e8994eb1340faf06ff539cf5305635f0641a22d1e779c"
     },
     "src/bns3d_rprocess_f104.cpp": {
-      "bytes": 68955,
-      "sha256": "a71bf67d45ceaa0a8b1c01d3c23413782f824367234ab2dedc59610399e1d592"
+      "bytes": 84731,
+      "sha256": "24fa5cffa18a8ad9af2c845d1ccf80c225d2f51196eb6117b2ec8c01012b1e88"
     },
     "src/build_manifest.py": {
       "bytes": 4158,
@@ -189,27 +193,27 @@
       "sha256": "591c59cf875126a2d2a3e96239168cdcbe9498f4191c66a69b253d5cafb235dd"
     },
     "src/replay_bns3d_sample.py": {
-      "bytes": 4382,
-      "sha256": "a88129a7c0f159dbfe73c06ba2a8c13a581f061cab62c6edc8051990f8763121"
+      "bytes": 6233,
+      "sha256": "6266d6f6a530159784d42a5314dfe84ffcc6c84037e256664488f45d8c2302fd"
     },
     "src/tamper_suite.py": {
-      "bytes": 13481,
-      "sha256": "f69cde2660199e89cbedeec705020c6da456be3073fae36fe75a474db18e2a0a"
+      "bytes": 14591,
+      "sha256": "5e39d9fc6175a2ee9b9104842d60c8f9254bb8cf568e416883cb49481d144b37"
     },
     "src/transactinide_check.cpp": {
       "bytes": 12333,
       "sha256": "7d73cc1c5a54f807710025ac08cb62a2449265e4eea4d3a6cba02b779303be56"
     },
     "trace/events.jsonl": {
-      "bytes": 150636,
-      "sha256": "e2cba6fee59f4bbfe2365c295f3c0f6b13f9216d57428e634735e587862c7acd"
+      "bytes": 153335,
+      "sha256": "0651502a2d8d3cf61679d1eefc9b0ce7fd920972ea387bb2ed558eeefaab8d53"
     },
     "verify.sh": {
-      "bytes": 2337,
-      "sha256": "303fd059e48e30efa70c345bcd7876a0e3a32bdaaf9bf9b3d11499ab5b2cc070"
+      "bytes": 2400,
+      "sha256": "c5a88e44ef9e643b81569504009ee1e841cde166525547a3104aa6e75d1ca1a9"
     }
   },
-  "n_files": 52,
+  "n_files": 53,
   "problem": "PC-6187",
   "schema": "pc-manifest/1"
 }

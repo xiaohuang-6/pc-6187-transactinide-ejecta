@@ -1,10 +1,13 @@
 #!/usr/bin/env python3
-"""Offline deterministic replay test for the 7,613-nuclide ISO C++17 r-process solver
-on 2 CC-BY-4.0 3D BNS merger tracers (dyn 35731, wind 24566) + Korobkin/Rosswog 2012."""
+"""Offline deterministic replay & step-size convergence regression test for the
+7,613-nuclide ISO C++17 r-process solver (Revision 2) on 2 CC-BY-4.0 3D BNS merger
+tracers (dyn 35731, wind 24566) + Korobkin/Rosswog 2012."""
 
 from __future__ import annotations
 
 import gzip
+import math
+import os
 import subprocess
 import sys
 import tempfile
@@ -12,6 +15,8 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from common import DATA_DIR, REPO_ROOT, require
+
+LR266_T12_S = 17739.40
 
 
 def load_tsv_map(path: Path) -> dict[str, dict[str, str]]:
@@ -72,14 +77,6 @@ def main() -> int:
             encoding="utf-8",
         )
         out_bns = tdir / "out_bns.tsv"
-        subprocess.run(
-            [str(exe), str(inp_dir), str(reac), str(fiss), str(mf_bns), "1e-3", "moeller2019", str(out_bns), "0", "2"],
-            check=True,
-            capture_output=True,
-            text=True,
-        )
-        rep_bns = load_tsv_map(out_bns)
-
         mf_r = tdir / "mf_ross.tsv"
         mf_r.write_text(
             "# tracer_id component mass_Msun path\n"
@@ -87,15 +84,34 @@ def main() -> int:
             encoding="utf-8",
         )
         out_r = tdir / "out_r.tsv"
-        subprocess.run(
-            [str(exe), str(inp_dir), str(reac), str(fiss), str(mf_r), "1.0", "moeller2019", str(out_r), "0", "1"],
-            check=True,
-            capture_output=True,
-            text=True,
-        )
-        rep_r = load_tsv_map(out_r)
+        env_c = os.environ.copy()
+        env_c["H_SCALE"] = "2"
+        env_c["STOP_AT_DAG"] = "1"
+        out_c = tdir / "out_r_hs2.tsv"
 
-    cols = ["max_X104", "X104_10s", "X104_7p5h", "X104_1d", "X104_1wk", "X104_1mo", "XLan_1d", "XAct_1d", "XAgt69_1Gyr", "max_berr"]
+        jobs = [
+            ([str(exe), str(inp_dir), str(reac), str(fiss), str(mf_bns), "1e-3", "moeller2019", str(out_bns), "0", "2"], None, "bns2"),
+            ([str(exe), str(inp_dir), str(reac), str(fiss), str(mf_r), "1.0", "moeller2019", str(out_r), "0", "1"], None, "ross_hs5"),
+            ([str(exe), str(inp_dir), str(reac), str(fiss), str(mf_r), "1.0", "moeller2019", str(out_c), "0", "1"], env_c, "ross_hs2"),
+        ]
+        # Run up to 3 independent replays concurrently when >= 3 CPUs are visible
+        if (os.cpu_count() or 1) >= 3:
+            procs = [(lbl, subprocess.Popen(cmd, env=ev, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)) for cmd, ev, lbl in jobs]
+            for lbl, pr in procs:
+                _, err_s = pr.communicate()
+                require(pr.returncode == 0, f"Replay {lbl} failed rc={pr.returncode}: {err_s[-400:]}")
+        else:
+            for cmd, ev, _ in jobs:
+                subprocess.run(cmd, check=True, capture_output=True, text=True, env=ev)
+        rep_bns = load_tsv_map(out_bns)
+        rep_r = load_tsv_map(out_r)
+        rep_c = load_tsv_map(out_c)
+
+    cols = [
+        "max_X104", "X104_10s", "X104_100s", "X104_1000s", "X104_3000s",
+        "X104_7p5h", "X104_1d", "X104_1wk", "X104_1mo", "X104_1Gyr",
+        "Xcn_undef_7p5h", "X_rf266_7p5h", "XLan_1d", "XAct_1d", "XAgt69_1Gyr", "max_berr",
+    ]
     for tid in ("35731", "24566"):
         require(tid in rep_bns and tid in full_map, f"Missing tracer {tid}")
         for c in cols:
@@ -106,7 +122,24 @@ def main() -> int:
     for c in cols:
         rel_ok(rep_r["rosswog2012"][c], ross_map["rosswog2012"][c], 1e-9, f"rosswog2012.{c}")
 
-    print("BNS3D_SAMPLE_REPLAY=PASS tracers=3/3 (35731,24566,rosswog2012)")
+    # Assert step-size convergence (H_SCALE=2 vs 5 within 6% across 7.5 h..1 mo!)
+    for c in ("X104_7p5h", "X104_1d", "X104_1wk", "X104_1mo"):
+        v5 = float(rep_r["rosswog2012"][c])
+        v2 = float(rep_c["rosswog2012"][c])
+        rd = abs(v5 - v2) / v5
+        require(rd < 0.06, f"Step-size regression failed on {c}: hs2={v2} vs hs5={v5} (rel={rd:.3e})")
+
+    # Assert exact analytical lr266 decay ratio from 7.5 h -> 1 d -> 1 wk -> 1 mo
+    for c1, t1, c2, t2 in [
+        ("X104_7p5h", 27000.0, "X104_1d", 86400.0),
+        ("X104_1d", 86400.0, "X104_1wk", 604800.0),
+        ("X104_1wk", 604800.0, "X104_1mo", 2592000.0),
+    ]:
+        got = float(rep_r["rosswog2012"][c2]) / float(rep_r["rosswog2012"][c1])
+        exp = math.pow(2.0, -(t2 - t1) / LR266_T12_S)
+        require(abs(got - exp) / exp < 1.0e-4, f"DAG secular decay mismatch {c2}/{c1}: got={got} exp={exp}")
+
+    print("BNS3D_SAMPLE_REPLAY=PASS tracers=3/3 (35731,24566,rosswog2012) STEP_CONV_CHECK=PASS")
     return 0
 
 

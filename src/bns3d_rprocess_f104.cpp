@@ -1,4 +1,16 @@
-// Batch 3D merger unbound-trajectory r-process network driver for PC-6187 Revision 1.
+// Batch 3D merger unbound-trajectory r-process network driver for PC-6187 Revision 2.
+// Revision 2 numerical convergence fix (addressing reviewer comment 8210473289):
+//   - Tightened early/mid-time implicit-Euler caps (default H_SCALE=5, e.g. 0.5 s for dt<100 s)
+//     and late-time transition cap (default H_GROW_LATE=1.01, H_CAP_LATE=20 => 4.0 s cap after 100 s).
+//   - Removed the 1e-22 flow floor on all Z >= 97 species (and all loss terms), which previously
+//     severed real lr266 (t_1/2=4.928 h, b_beta=0.5450) -> rf266 (t_1/2=69.90 s) secular feeding.
+//     Fission fragment deposition (strictly Z <= 97, asserted at startup) and Z <= 96 off-Z flows
+//     use a safe 1e-26 floor (10 digits below float64 eps, verified bit-identical to 0.0 on rosswog2012).
+//   - Exact 80-bit long double topological-DAG Bateman mode propagator for the strictly decoupled
+//     Z >= 98 pure-decay subgraph (112 - 15 = 97 < 98, verified 1,352-node acyclic DAG, near_deg=0,
+//     cross-checked to 7+ digits against 80-dps mpmath) from dynamic t_dag >= 3000 s to 1 Gyr.
+//   - Dynamically separates Z >= 104 nuclides with nonzero table decay rates (X104_*, Z=104..111 +
+//     cn<=330) from the 7 zero-decay table-boundary nuclides cn331..cn337 (Xcn_undef_*).
 // Physics kernel reused verbatim from PC-2007 (nuclide_rprocess_solver.cpp, Apache-2.0, same author):
 //   - Zero-dependency ISO C++17, 7,613 nuclides (n, p, he4 + 15 <= Z <= 112), includes Z >= 104
 //   - Driven by cited published FRDM/FRLDM-family nuclear tables (WinNet BSD-3-Clause attribution):
@@ -33,6 +45,7 @@
 #include <string>
 #include <unordered_map>
 #include <utility>
+#include <queue>
 #include <vector>
 
 namespace {
@@ -49,6 +62,15 @@ constexpr double kT_1Gyr = 3.1536e16;          // s
 constexpr double kT9_floor = 0.01;             // GK REACLIB evaluation floor
 constexpr double kLn2 = 0.6931471805599453094;
 constexpr double kRateCap = 1.0e14;            // s^-1 numerical guard against low-T9 fit overflow
+
+static double g_h_scale = 5.0;
+static double g_h_grow_late = 1.01;
+static double g_h_cap_late = 20.0;   // divided by g_h_scale => default 4.0 s after 100 s
+static double g_t_dag_min = 3000.0;
+static double g_flow_floor_hi = 0.0; // Z >= 97 (zero cutoff!)
+static double g_lowz_floor = 1.0e-26; // Z <= 96 off-Z flows
+static double g_fiss_floor = 1.0e-26; // fd->items strictly landing in Z <= 97
+static int g_stop_at_dag = 0;
 
 inline void require_ok(bool cond, const char* msg) {
     if (!cond) {
@@ -1080,7 +1102,10 @@ void solve_heavy_implicit(NuclearDB& db, const RunConfig& cfg, const StaticDecay
             const int o = tag * NS;
             nz_idx.clear();
             for (int i = 0; i < NS; ++i) {
-                if (db.sp[i].Z >= 15 && ycur[o + i] > 0.0 && h * diag_tot[i] * ycur[o + i] >= 1.0e-22) {
+                const int zi = db.sp[i].Z;
+                if (zi < 15 || ycur[o + i] <= 0.0) continue;
+                const double fl_thr = (zi >= 97) ? g_flow_floor_hi : g_lowz_floor;
+                if (h * diag_tot[i] * ycur[o + i] >= fl_thr) {
                     nz_idx.push_back(i);
                 }
             }
@@ -1097,29 +1122,29 @@ void solve_heavy_implicit(NuclearDB& db, const RunConfig& cfg, const StaticDecay
                 if (asd.r_ad_t[i] > 0.0 && asd.d_ad_t[i] >= 0) {
                     dst[o + asd.d_ad_t[i]] += asd.r_ad_t[i] * yi;
                 }
-                // SF & (n,f) using cached FragDist* and flow-floor skip
+                // SF & (n,f) fragment deposition (fragments strictly Z<=97; safe fiss_floor)
                 const double r_nsf = asd.r_sf[i] + asd.r_nf_per_Yn[i] * Yn;
-                if (r_nsf > 0.0 && h * r_nsf * yi >= 1.0e-22) {
+                if (r_nsf > 0.0 && h * r_nsf * yi >= g_fiss_floor) {
                     const int Zp = db.sp[i].Z;
                     const int dtag = tag_mode ? ((Zp >= kZcut) ? 2 : std::max(tag, 1)) : 0;
                     const int doff = dtag * NS;
                     if (asd.r_sf[i] > 0.0 && sd.fd_sf[i]) {
                         const double fl = asd.r_sf[i] * yi;
-                        if (h * fl >= 1.0e-22) {
+                        if (h * fl >= g_fiss_floor) {
                             for (const auto& itm : sd.fd_sf[i]->items) dst[doff + itm.idx] += fl * itm.y;
                         }
                     }
                     if (asd.r_nf_per_Yn[i] > 0.0 && sd.fd_nf[i]) {
                         const double fl = asd.r_nf_per_Yn[i] * Yn * yi;
-                        if (h * fl >= 1.0e-22) {
+                        if (h * fl >= g_fiss_floor) {
                             for (const auto& itm : sd.fd_nf[i]->items) dst[doff + itm.idx] += fl * itm.y;
                         }
                     }
                 }
-                // Beta-delayed fission (compound nucleus Zp = Z+1, Ap = A-k)
+                // Beta-delayed fission fragment deposition (strictly Z<=97)
                 for (const auto& [Zp, Ap, npre, r, fd] : sd.bdf_br[i]) {
                     const double fl = r * yi;
-                    if (h * fl < 1.0e-22) continue;
+                    if (h * fl < g_fiss_floor) continue;
                     const int dtag = tag_mode ? ((Zp >= kZcut) ? 2 : std::max(tag, 1)) : 0;
                     const int doff = dtag * NS;
                     for (const auto& itm : fd->items) dst[doff + itm.idx] += fl * itm.y;
@@ -1256,7 +1281,159 @@ void interp_traj(const std::vector<TrajPoint>& tr, double t, double& T9, double&
 constexpr double kT_7p5h = 27000.0;
 constexpr double kT_1d = 86400.0;
 constexpr double kT_1wk = 604800.0;
+constexpr double kT_100s = 100.0;
+constexpr double kT_1000s = 1000.0;
+constexpr double kT_3000s = 3000.0;
 constexpr double kT_1mo = 2592000.0;
+
+
+
+struct StaticDAG {
+    std::vector<int> nodes;          // species indices for Z >= 98
+    std::vector<int> npos;           // species idx -> node idx (-1 if Z < 98)
+    std::vector<int> topo;           // topological ordering of [0..M-1]
+    std::vector<long double> d_tot;  // total constant decay rate [s^-1]
+    std::vector<std::vector<std::pair<int, long double>>> inc;  // incoming (u, rate)
+    int n_zero_decay_104 = 0;
+    int idx_lr266 = -1;
+    int idx_rf266 = -1;
+    double min_rel_gap = 1.0;
+    int n_near_deg = 0;
+};
+
+StaticDAG build_static_dag(const NuclearDB& db, const StaticDecayData& sd) {
+    const int NS = static_cast<int>(db.sp.size());
+    // Verify fission fragments strictly land in Z <= 97 and SF rates are T-independent
+    for (int i = 0; i < NS; ++i) {
+        if (sd.fd_sf[i]) {
+            for (const auto& itm : sd.fd_sf[i]->items) require_ok(db.sp[itm.idx].Z <= 97, "SF fragment Z>97");
+        }
+        if (sd.fd_nf[i]) {
+            for (const auto& itm : sd.fd_nf[i]->items) require_ok(db.sp[itm.idx].Z <= 97, "NF fragment Z>97");
+        }
+        for (const auto& [Zp, Ap, npre, r, fd] : sd.bdf_br[i]) {
+            (void)Zp; (void)Ap; (void)npre; (void)r;
+            for (const auto& itm : fd->items) require_ok(db.sp[itm.idx].Z <= 97, "BDF fragment Z>97");
+        }
+    }
+    std::vector<double> sf_const(NS, 0.0);
+    for (const auto& f : db.sf_fits) {
+        for (int k = 1; k < 7; ++k) require_ok(f.a[k] == 0.0, "SF rate unexpectedly T-dependent");
+        sf_const[f.target] += (f.a[0] <= -700.0) ? 0.0 : std::min(kRateCap, std::exp(std::min(f.a[0], 32.236)));
+    }
+
+    StaticDAG dag;
+    dag.npos.assign(NS, -1);
+    for (int i = 0; i < NS; ++i) {
+        if (db.sp[i].Z >= 98) {
+            dag.npos[i] = static_cast<int>(dag.nodes.size());
+            dag.nodes.push_back(i);
+        }
+    }
+    if (db.by_name.count("lr266")) dag.idx_lr266 = db.by_name.at("lr266");
+    if (db.by_name.count("rf266")) dag.idx_rf266 = db.by_name.at("rf266");
+
+    const int M = static_cast<int>(dag.nodes.size());
+    dag.d_tot.assign(M, 0.0L);
+    dag.inc.resize(M);
+    std::vector<std::vector<int>> out(M);
+    std::vector<int> indeg(M, 0);
+    for (int u = 0; u < M; ++u) {
+        const int i = dag.nodes[u];
+        long double dt = static_cast<long double>(sd.lam_bm_tot[i]) + static_cast<long double>(sd.lam_ad[i])
+                       + static_cast<long double>(sf_const[i]);
+        for (const auto& [Zp, Ap, npre, r, fd] : sd.bdf_br[i]) {
+            (void)Zp; (void)Ap; (void)npre; (void)fd;
+            dt += static_cast<long double>(r);
+        }
+        dag.d_tot[u] = dt;
+        if (db.sp[i].Z >= kZcut && dt == 0.0L) ++dag.n_zero_decay_104;
+        for (const auto& [dau, nem, r] : sd.bm_br[i]) {
+            (void)nem;
+            if (r > 0.0 && dag.npos[dau] >= 0) {
+                const int v = dag.npos[dau];
+                out[u].push_back(v);
+                dag.inc[v].emplace_back(u, static_cast<long double>(r));
+                ++indeg[v];
+            }
+        }
+        if (sd.lam_ad[i] > 0.0 && sd.dau_ad[i] >= 0 && dag.npos[sd.dau_ad[i]] >= 0) {
+            const int v = dag.npos[sd.dau_ad[i]];
+            out[u].push_back(v);
+            dag.inc[v].emplace_back(u, static_cast<long double>(sd.lam_ad[i]));
+            ++indeg[v];
+        }
+    }
+    std::queue<int> q;
+    for (int u = 0; u < M; ++u) if (indeg[u] == 0) q.push(u);
+    while (!q.empty()) {
+        const int u = q.front(); q.pop();
+        dag.topo.push_back(u);
+        for (int v : out[u]) {
+            if (--indeg[v] == 0) q.push(v);
+        }
+    }
+    require_ok(static_cast<int>(dag.topo.size()) == M, "cycle in Z>=98 pure-decay graph");
+    return dag;
+}
+
+struct DagSolution {
+    std::vector<std::vector<std::pair<int, long double>>> modes;
+    double min_rel_gap = 1.0;
+    int n_near_deg = 0;
+};
+
+DagSolution solve_dag_modes(const StaticDAG& dag, const std::vector<double>& Y) {
+    const int M = static_cast<int>(dag.nodes.size());
+    std::vector<std::map<int, long double>> mtmp(M);
+    DagSolution sol;
+    for (int v : dag.topo) {
+        const long double yv0 = static_cast<long double>(Y[dag.nodes[v]]);
+        const long double dv = dag.d_tot[v];
+        if (yv0 > 0.0L) mtmp[v][v] += yv0;
+        for (const auto& [u, r] : dag.inc[v]) {
+            for (const auto& [m, cm] : mtmp[u]) {
+                if (cm == 0.0L) continue;
+                const long double dm = dag.d_tot[m];
+                const long double diff = dv - dm;
+                const long double scale = std::max(dv, dm);
+                if (scale > 0.0L) {
+                    const double rg = static_cast<double>(std::abs(diff) / scale);
+                    if (rg < sol.min_rel_gap) sol.min_rel_gap = rg;
+                    if (rg < 1.0e-8) ++sol.n_near_deg;
+                }
+                require_ok(std::abs(diff) > 1.0e-12L * std::max(1.0e-300L, scale),
+                           "degenerate eigenvalue in Z>=98 decay DAG");
+                const long double contrib = r * cm / diff;
+                mtmp[v][m] += contrib;
+                mtmp[v][v] -= contrib;
+            }
+        }
+    }
+    sol.modes.resize(M);
+    for (int u = 0; u < M; ++u) {
+        sol.modes[u].assign(mtmp[u].begin(), mtmp[u].end());
+    }
+    return sol;
+}
+
+long double eval_dag_node(const StaticDAG& dag, const DagSolution& sol, int u, long double dt, double& max_cancel) {
+    long double sum = 0.0L;
+    long double mx_abs = 0.0L;
+    for (const auto& [m, cm] : sol.modes[u]) {
+        const long double arg = -dag.d_tot[m] * dt;
+        const long double term = (arg < -11300.0L) ? 0.0L : (cm * std::exp(arg));
+        sum += term;
+        mx_abs = std::max(mx_abs, std::abs(term));
+    }
+    if (sum < 0.0L && std::abs(sum) <= 1.0e-13L * mx_abs) return 0.0L;
+    require_ok(sum >= 0.0L, "negative abundance in Z>=98 exact DAG solution");
+    if (sum > 0.0L && mx_abs > 0.0L) {
+        const double c = static_cast<double>(mx_abs / sum);
+        if (c > max_cancel) max_cancel = c;
+    }
+    return sum;
+}
 
 struct TracerRow {
     std::string id;
@@ -1269,20 +1446,25 @@ struct BatchResult {
     double t_start = 0.0, t_end = 0.0, T9_start = 0.0, T9_end = 0.0, rho_start = 0.0;
     double Ye_start = 0.0, Ye_end = 0.0, max_abs_dYe = 0.0;
     double max_X104 = 0.0, t_at_max_X104 = 0.0;
-    double X104_1s = 0.0, X104_10s = 0.0;
+    double X104_1s = 0.0, X104_10s = 0.0, X104_100s = 0.0, X104_1000s = 0.0, X104_3000s = 0.0;
     double X104_7p5h = 0.0, X104_1d = 0.0, X104_1wk = 0.0, X104_1mo = 0.0, X104_1Gyr = 0.0;
+    double X104_all_7p5h = 0.0, X104_all_1d = 0.0, X104_all_1wk = 0.0, X104_all_1mo = 0.0, X104_all_1Gyr = 0.0;
+    double Xcn_undef_7p5h = 0.0, Xcn_undef_1Gyr = 0.0;
     double XRf_7p5h = 0.0, XRf_1d = 0.0, XRf_1wk = 0.0, XRf_1mo = 0.0;
+    double Y_lr266_tdag = 0.0, X_rf266_7p5h = 0.0;
+    double t_dag_s = 0.0, max_ng_Z98_tdag = 0.0, max_dag_cancel = 0.0;
     double XLan_1d = 0.0, XAct_1d = 0.0, XLan_1Gyr = 0.0, XAct_1Gyr = 0.0;
     double X_Agt69_1Gyr = 0.0, X_Agt183_1Gyr = 0.0;
     double max_baryon_err = 0.0, final_baryon_err = 0.0, max_neg_Y = 0.0;
     int steps = 0;
-    std::array<double, 9> X_Z_7p5h{};   // Z = 104..112
+    std::array<double, 9> X_Z_7p5h{};   // raw Z = 104..112 (incl. cn331..cn337 in Z=112)
     std::array<double, 9> X_Z_1d{};
     std::array<double, 9> X_Z_1wk{};
     std::array<double, 9> X_Z_1mo{};
+    std::array<double, 9> X_Z_1Gyr{};
 };
 
-BatchResult run_single_tracer(NuclearDB& db, const StaticDecayData& sd, const RunConfig& cfg,
+BatchResult run_single_tracer(NuclearDB& db, const StaticDecayData& sd, const StaticDAG& dag, const RunConfig& cfg,
                               const std::string& path, double time_scale, const std::string& tag) {
     const int NS = static_cast<int>(db.sp.size());
     const auto traj = load_trajectory(path, time_scale);
@@ -1327,8 +1509,11 @@ BatchResult run_single_tracer(NuclearDB& db, const StaticDecayData& sd, const Ru
     for (int i = 0; i < NS; ++i) Ytot0 += Y[i];
     double s_cur = eos_entropy(T9, rho, Ytot0);
 
-    const std::array<double, 7> epochs = {1.0, 10.0, kT_7p5h, kT_1d, kT_1wk, kT_1mo, kT_1Gyr};
-    std::array<bool, 7> rec{};
+    const std::array<double, 10> epochs = {1.0, 10.0, kT_100s, kT_1000s, kT_3000s, kT_7p5h, kT_1d, kT_1wk, kT_1mo, kT_1Gyr};
+    std::array<bool, 10> rec{};
+    bool dag_ready = false;
+    DagSolution dag_sol;
+    double t_dag_used = 0.0;
     std::vector<double> Ynew(NS, 0.0);
     SolveScratch ws(NS, NS);
     double t = t0;
@@ -1358,22 +1543,70 @@ BatchResult run_single_tracer(NuclearDB& db, const StaticDecayData& sd, const Ru
     };
 
     while (t < kT_1Gyr) {
+        if (!dag_ready && t >= g_t_dag_min - 1.0e-9 && T9 < 0.1) {
+            eval_T_rho_rates(db, cfg, T9, rho, asd);
+            double mx_ng_98 = 0.0;
+            for (int i : dag.nodes) {
+                mx_ng_98 = std::max(mx_ng_98, (asd.r_ng_per_Yn[i] + asd.r_nf_per_Yn[i]) * Y[db.idx_n]);
+            }
+            if (0.5 * t * mx_ng_98 < 1.0e-3 || t >= 30000.0) {
+                dag_ready = true;
+                t_dag_used = t;
+                res.t_dag_s = t;
+                res.max_ng_Z98_tdag = mx_ng_98;
+                if (dag.idx_lr266 >= 0) res.Y_lr266_tdag = Y[dag.idx_lr266];
+                dag_sol = solve_dag_modes(dag, Y);
+                require_ok(dag_sol.n_near_deg == 0, "near-degenerate eigenvalue in DAG");
+                if (g_stop_at_dag) {
+                    // Populate exact DAG snapshots directly for fast convergence tests
+                    auto eval_dag_ep = [&](double te, double& x_phys, double& x_all, double& x_cn, double& x_rf, std::array<double, 9>* xz) {
+                        x_phys = 0.0; x_all = 0.0; x_cn = 0.0; x_rf = 0.0;
+                        if (xz) xz->fill(0.0);
+                        const long double dt = static_cast<long double>(te) - static_cast<long double>(t_dag_used);
+                        for (int u = 0; u < static_cast<int>(dag.nodes.size()); ++u) {
+                            const int i = dag.nodes[u];
+                            const int Z = db.sp[i].Z;
+                            if (Z < kZcut) continue;
+                            const long double yv = eval_dag_node(dag, dag_sol, u, dt, res.max_dag_cancel);
+                            const double xv = static_cast<double>(static_cast<long double>(db.sp[i].A) * yv);
+                            x_all += xv;
+                            if (dag.d_tot[u] == 0.0L) x_cn += xv;
+                            else x_phys += xv;
+                            if (Z == kZcut) x_rf += xv;
+                            if (xz && Z <= 112) (*xz)[Z - kZcut] += xv;
+                            if (te == kT_7p5h && i == dag.idx_rf266) res.X_rf266_7p5h = xv;
+                        }
+                    };
+                    double xc_tmp = 0.0, xrf_tmp = 0.0;
+                    eval_dag_ep(kT_7p5h, res.X104_7p5h, res.X104_all_7p5h, res.Xcn_undef_7p5h, res.XRf_7p5h, &res.X_Z_7p5h);
+                    eval_dag_ep(kT_1d, res.X104_1d, res.X104_all_1d, xc_tmp, res.XRf_1d, &res.X_Z_1d);
+                    eval_dag_ep(kT_1wk, res.X104_1wk, res.X104_all_1wk, xc_tmp, res.XRf_1wk, &res.X_Z_1wk);
+                    eval_dag_ep(kT_1mo, res.X104_1mo, res.X104_all_1mo, xc_tmp, res.XRf_1mo, &res.X_Z_1mo);
+                    eval_dag_ep(kT_1Gyr, res.X104_1Gyr, res.X104_all_1Gyr, res.Xcn_undef_1Gyr, xrf_tmp, &res.X_Z_1Gyr);
+                    res.steps = step_cnt;
+                    res.final_baryon_err = res.max_baryon_err;
+                    return res;
+                }
+            }
+        }
         const double dt_el = t - t0;
         double h_next = h_base;
-        if (dt_el < 1.0e-2) h_next = std::min(h_base * 1.25, 4.0e-4);
-        else if (dt_el < 0.1) h_next = std::min(h_base * 1.20, 4.0e-3);
-        else if (dt_el < 5.0) h_next = std::min(h_base * 1.15, 6.0e-2);
-        else if (dt_el < 100.0) h_next = std::min(h_base * 1.25, 2.5);
-        else h_next = h_base * 1.50;
-        if (T9 > 3.5) h_next = std::min(h_next, 5.0e-4);
+        if (dt_el < 1.0e-2) h_next = std::min(h_base * 1.25, 4.0e-4 / g_h_scale);
+        else if (dt_el < 0.1) h_next = std::min(h_base * 1.20, 4.0e-3 / g_h_scale);
+        else if (dt_el < 5.0) h_next = std::min(h_base * 1.15, 6.0e-2 / g_h_scale);
+        else if (dt_el < 100.0) h_next = std::min(h_base * 1.25, 2.5 / g_h_scale);
+        else if (!dag_ready) h_next = std::min(h_base * g_h_grow_late, g_h_cap_late / g_h_scale);
+        else h_next = h_base * 1.05;  // bulk Z<=97 post-freeze-out decay only; Z>=98 uses exact DAG
+        if (T9 > 3.5) h_next = std::min(h_next, 5.0e-4 / g_h_scale);
         h_base = std::max(1.0e-12, h_next);
         double h = h_base;
-        for (int ei = 0; ei < 7; ++ei) {
+        for (int ei = 0; ei < 10; ++ei) {
             if (!rec[ei] && t < epochs[ei] && t + h > epochs[ei]) {
                 h = epochs[ei] - t;
                 break;
             }
         }
+        if (!dag_ready && t < g_t_dag_min && t + h > g_t_dag_min) h = g_t_dag_min - t;
         if (t + h > kT_1Gyr) h = kT_1Gyr - t;
         h = std::max(1.0e-12, h);
         const double t_new = t + h;
@@ -1404,10 +1637,13 @@ BatchResult run_single_tracer(NuclearDB& db, const StaticDecayData& sd, const Ru
         double yn_old = Y[db.idx_n];
         double yn_sol = yn_old;
         {
-            double lo = (t > 1.0e5 && rho_new < 1.0e-4) ? 0.0 : std::max(0.0, yn_old * 0.5);
+            double lo = (t > 1.0e5 && rho_new < 1.0e-4) ? 0.0
+                        : (t > 100.0 && rho_new < 1.0e-2 ? std::max(0.0, yn_old * 0.85) : std::max(0.0, yn_old * 0.5));
             double hi = (t > 1.0e5 && rho_new < 1.0e-4)
                             ? std::min(1.0, std::max(yn_old, 1.0e-6) / (1.0 + h * db.lam_n_decay) + 1.0e-10)
-                            : std::min(1.0, std::max(yn_old * 1.05 + 1.0e-6, 1.0e-4));
+                            : (t > 100.0 && rho_new < 1.0e-2
+                                ? std::min(1.0, yn_old * 1.15 + 1.0e-8)
+                                : std::min(1.0, std::max(yn_old * 1.05 + 1.0e-6, 1.0e-4)));
             double glo = eval_g(lo);
             while (glo > 0.0 && lo > 0.0) {
                 hi = lo;
@@ -1475,20 +1711,61 @@ BatchResult run_single_tracer(NuclearDB& db, const StaticDecayData& sd, const Ru
         rho = rho_new;
         ++step_cnt;
 
-        for (int ei = 0; ei < 7; ++ei) {
+        auto eval_dag_ep = [&](double te, double& x_phys, double& x_all, double& x_cn, double& x_rf, std::array<double, 9>* xz) {
+            x_phys = 0.0; x_all = 0.0; x_cn = 0.0; x_rf = 0.0;
+            if (xz) xz->fill(0.0);
+            const long double dt = static_cast<long double>(te) - static_cast<long double>(t_dag_used);
+            for (int u = 0; u < static_cast<int>(dag.nodes.size()); ++u) {
+                const int i = dag.nodes[u];
+                const int Z = db.sp[i].Z;
+                if (Z < kZcut) continue;
+                const long double yv = eval_dag_node(dag, dag_sol, u, dt, res.max_dag_cancel);
+                const double xv = static_cast<double>(static_cast<long double>(db.sp[i].A) * yv);
+                x_all += xv;
+                if (dag.d_tot[u] == 0.0L) x_cn += xv;
+                else x_phys += xv;
+                if (Z == kZcut) x_rf += xv;
+                if (xz && Z <= 112) (*xz)[Z - kZcut] += xv;
+                if (te == kT_7p5h && i == dag.idx_rf266) res.X_rf266_7p5h = xv;
+            }
+        };
+
+        for (int ei = 0; ei < 10; ++ei) {
             if (!rec[ei] && std::abs(t - epochs[ei]) <= 1.0e-6 * epochs[ei]) {
                 rec[ei] = true;
-                double xa = 0.0, xrf = 0.0, xlan = 0.0, xact = 0.0, x69 = 0.0, x183 = 0.0;
+                double xa = 0.0, xrf = 0.0, xlan = 0.0, xact = 0.0, x69 = 0.0, x183 = 0.0, xcn = 0.0, xp = 0.0;
                 if (ei == 0) res.X104_1s = x104;
                 else if (ei == 1) res.X104_10s = x104;
-                else if (ei == 2) { diag_snapshot(Y, xa, xrf, xlan, xact, x69, x183, &res.X_Z_7p5h); res.X104_7p5h = xa; res.XRf_7p5h = xrf; }
-                else if (ei == 3) { diag_snapshot(Y, xa, xrf, xlan, xact, x69, x183, &res.X_Z_1d); res.X104_1d = xa; res.XRf_1d = xrf; res.XLan_1d = xlan; res.XAct_1d = xact; }
-                else if (ei == 4) { diag_snapshot(Y, xa, xrf, xlan, xact, x69, x183, &res.X_Z_1wk); res.X104_1wk = xa; res.XRf_1wk = xrf; }
-                else if (ei == 5) { diag_snapshot(Y, xa, xrf, xlan, xact, x69, x183, &res.X_Z_1mo); res.X104_1mo = xa; res.XRf_1mo = xrf; }
-                else if (ei == 6) { diag_snapshot(Y, xa, xrf, xlan, xact, x69, x183, nullptr); res.X104_1Gyr = xa; res.XLan_1Gyr = xlan; res.XAct_1Gyr = xact; res.X_Agt69_1Gyr = x69; res.X_Agt183_1Gyr = x183; }
+                else if (ei == 2) res.X104_100s = x104;
+                else if (ei == 3) res.X104_1000s = x104;
+                else if (ei == 4) res.X104_3000s = x104;
+                else if (ei == 5) {
+                    if (dag_ready) eval_dag_ep(kT_7p5h, xp, xa, xcn, xrf, &res.X_Z_7p5h);
+                    else { diag_snapshot(Y, xa, xrf, xlan, xact, x69, x183, &res.X_Z_7p5h); xp = xa; }
+                    res.X104_7p5h = xp; res.X104_all_7p5h = xa; res.Xcn_undef_7p5h = xcn; res.XRf_7p5h = xrf;
+                } else if (ei == 6) {
+                    diag_snapshot(Y, xa, xrf, xlan, xact, x69, x183, &res.X_Z_1d);
+                    if (dag_ready) eval_dag_ep(kT_1d, xp, xa, xcn, xrf, &res.X_Z_1d);
+                    else xp = xa;
+                    res.X104_1d = xp; res.X104_all_1d = xa; res.XRf_1d = xrf; res.XLan_1d = xlan; res.XAct_1d = xact;
+                } else if (ei == 7) {
+                    if (dag_ready) eval_dag_ep(kT_1wk, xp, xa, xcn, xrf, &res.X_Z_1wk);
+                    else { diag_snapshot(Y, xa, xrf, xlan, xact, x69, x183, &res.X_Z_1wk); xp = xa; }
+                    res.X104_1wk = xp; res.X104_all_1wk = xa; res.XRf_1wk = xrf;
+                } else if (ei == 8) {
+                    if (dag_ready) eval_dag_ep(kT_1mo, xp, xa, xcn, xrf, &res.X_Z_1mo);
+                    else { diag_snapshot(Y, xa, xrf, xlan, xact, x69, x183, &res.X_Z_1mo); xp = xa; }
+                    res.X104_1mo = xp; res.X104_all_1mo = xa; res.XRf_1mo = xrf;
+                } else if (ei == 9) {
+                    diag_snapshot(Y, xa, xrf, xlan, xact, x69, x183, &res.X_Z_1Gyr);
+                    if (dag_ready) eval_dag_ep(kT_1Gyr, xp, xa, xcn, xrf, &res.X_Z_1Gyr);
+                    else xp = xa;
+                    res.X104_1Gyr = xp; res.X104_all_1Gyr = xa; res.Xcn_undef_1Gyr = xcn;
+                    res.XLan_1Gyr = xlan; res.XAct_1Gyr = xact; res.X_Agt69_1Gyr = x69; res.X_Agt183_1Gyr = x183;
+                }
             }
         }
-        require_ok(step_cnt < 5000, "excessive implicit steps");
+        require_ok(step_cnt < 250000, "excessive implicit steps");
     }
 
     double bfin = 0.0;
@@ -1540,6 +1817,16 @@ int main(int argc, char** argv) {
     }
     require_ok(!rows.empty(), "empty manifest");
 
+    if (std::getenv("H_SCALE")) g_h_scale = std::stod(std::getenv("H_SCALE"));
+    if (std::getenv("H_GROW_LATE")) g_h_grow_late = std::stod(std::getenv("H_GROW_LATE"));
+    if (std::getenv("H_CAP_LATE")) g_h_cap_late = std::stod(std::getenv("H_CAP_LATE"));
+    if (std::getenv("T_DAG")) g_t_dag_min = std::stod(std::getenv("T_DAG"));
+    if (std::getenv("FLOW_FLOOR_HI")) g_flow_floor_hi = std::stod(std::getenv("FLOW_FLOOR_HI"));
+    if (std::getenv("LOWZ_FLOOR")) g_lowz_floor = std::stod(std::getenv("LOWZ_FLOOR"));
+    if (std::getenv("FISS_FLOOR")) g_fiss_floor = std::stod(std::getenv("FISS_FLOOR"));
+    if (std::getenv("STOP_AT_DAG")) g_stop_at_dag = std::stoi(std::getenv("STOP_AT_DAG"));
+    require_ok(g_h_scale >= 0.1 && g_h_grow_late > 1.0 && g_h_cap_late > 0.0, "invalid step parameters");
+
     NuclearDB db = load_db(inp_dir, reaclib_plain, fiss_plain);
     RunConfig cfg;
     cfg.name = "batch_" + beta_arg;
@@ -1550,15 +1837,20 @@ int main(int argc, char** argv) {
     cfg.self_heating = true;
     cfg.T9_start = 5.0;
     const StaticDecayData sd = build_static_decays(db, cfg);
+    const StaticDAG dag = build_static_dag(db, sd);
 
     std::ofstream o(out_path);
     require_ok(static_cast<bool>(o), "cannot open output tsv");
     o << std::setprecision(10);
     o << "# tracer_id\tcomponent\tmass_Msun\tt_start_s\tt_end_s\tT9_start\tT9_end\tYe_start\tYe_end\tmax_abs_dYe\t"
-         "max_X104\tt_at_max_X104\tX104_1s\tX104_10s\tX104_7p5h\tX104_1d\tX104_1wk\tX104_1mo\tX104_1Gyr\t"
-         "XRf_7p5h\tXRf_1d\tXRf_1wk\tXRf_1mo\tXLan_1d\tXAct_1d\tXLan_1Gyr\tXAct_1Gyr\tXAgt69_1Gyr\tXAgt183_1Gyr\t"
+         "max_X104\tt_at_max_X104\tX104_1s\tX104_10s\tX104_100s\tX104_1000s\tX104_3000s\t"
+         "X104_7p5h\tX104_1d\tX104_1wk\tX104_1mo\tX104_1Gyr\t"
+         "X104_all_7p5h\tX104_all_1d\tX104_all_1wk\tX104_all_1mo\tX104_all_1Gyr\t"
+         "Xcn_undef_7p5h\tXcn_undef_1Gyr\tXRf_7p5h\tXRf_1d\tXRf_1wk\tXRf_1mo\t"
+         "Y_lr266_tdag\tX_rf266_7p5h\tt_dag_s\tmax_ng_Z98_tdag\tmax_dag_cancel\t"
+         "XLan_1d\tXAct_1d\tXLan_1Gyr\tXAct_1Gyr\tXAgt69_1Gyr\tXAgt183_1Gyr\t"
          "max_berr\tfinal_berr\tmax_neg_Y\tsteps\t"
-         "X104Z_7p5h\tX104Z_1d\tX104Z_1wk\tX104Z_1mo\n";
+         "X104Z_7p5h\tX104Z_1d\tX104Z_1wk\tX104Z_1mo\tX104Z_1Gyr\n";
 
     auto fmt_z = [](const std::array<double, 9>& a) {
         std::ostringstream oss;
@@ -1573,17 +1865,21 @@ int main(int argc, char** argv) {
     const std::size_t idx_hi = std::min(rows.size(), idx_hi_arg);
     for (std::size_t idx = idx_lo; idx < idx_hi; ++idx) {
         const auto& tr = rows[idx];
-        const BatchResult r = run_single_tracer(db, sd, cfg, tr.path, time_scale, tr.id);
+        const BatchResult r = run_single_tracer(db, sd, dag, cfg, tr.path, time_scale, tr.id);
         o << tr.id << '\t' << tr.component << '\t' << tr.mass_Msun << '\t'
           << r.t_start << '\t' << r.t_end << '\t' << r.T9_start << '\t' << r.T9_end << '\t'
           << r.Ye_start << '\t' << r.Ye_end << '\t' << r.max_abs_dYe << '\t'
           << r.max_X104 << '\t' << r.t_at_max_X104 << '\t' << r.X104_1s << '\t' << r.X104_10s << '\t'
+          << r.X104_100s << '\t' << r.X104_1000s << '\t' << r.X104_3000s << '\t'
           << r.X104_7p5h << '\t' << r.X104_1d << '\t' << r.X104_1wk << '\t' << r.X104_1mo << '\t' << r.X104_1Gyr << '\t'
+          << r.X104_all_7p5h << '\t' << r.X104_all_1d << '\t' << r.X104_all_1wk << '\t' << r.X104_all_1mo << '\t' << r.X104_all_1Gyr << '\t'
+          << r.Xcn_undef_7p5h << '\t' << r.Xcn_undef_1Gyr << '\t'
           << r.XRf_7p5h << '\t' << r.XRf_1d << '\t' << r.XRf_1wk << '\t' << r.XRf_1mo << '\t'
+          << r.Y_lr266_tdag << '\t' << r.X_rf266_7p5h << '\t' << r.t_dag_s << '\t' << r.max_ng_Z98_tdag << '\t' << r.max_dag_cancel << '\t'
           << r.XLan_1d << '\t' << r.XAct_1d << '\t' << r.XLan_1Gyr << '\t' << r.XAct_1Gyr << '\t'
           << r.X_Agt69_1Gyr << '\t' << r.X_Agt183_1Gyr << '\t'
           << r.max_baryon_err << '\t' << r.final_baryon_err << '\t' << r.max_neg_Y << '\t' << r.steps << '\t'
-          << fmt_z(r.X_Z_7p5h) << '\t' << fmt_z(r.X_Z_1d) << '\t' << fmt_z(r.X_Z_1wk) << '\t' << fmt_z(r.X_Z_1mo) << '\n';
+          << fmt_z(r.X_Z_7p5h) << '\t' << fmt_z(r.X_Z_1d) << '\t' << fmt_z(r.X_Z_1wk) << '\t' << fmt_z(r.X_Z_1mo) << '\t' << fmt_z(r.X_Z_1Gyr) << '\n';
         if (((idx - idx_lo) + 1) % 25 == 0 || idx + 1 == idx_hi) {
             o.flush();
             std::cerr << "SHARD[" << idx_lo << "," << idx_hi << "] " << (idx - idx_lo + 1) << "/" << (idx_hi - idx_lo)

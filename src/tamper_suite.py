@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""35-test adversarial tamper, refusal, and AST hygiene suite for PC-6187."""
+"""38-test adversarial tamper, refusal, convergence-guard, and AST hygiene suite for PC-6187."""
 
 from __future__ import annotations
 
@@ -237,8 +237,22 @@ def main() -> int:
             "Theorem 4 must withdraw 'upper benchmark' claim and rename conditional_F104_models",
         )
 
+        # 36-38: Revision 2 step-size convergence, cn331..cn337 boundary separation, and resolution-floor guards
+        in_copy("36_bns3d_tampered_cn_undef_separation",
+                lambda d: mutate_json(d / "data/bns3d_f104_summary.json",
+                                      lambda j: j["zero_decay_boundary_artifact"].update({"F_cn_undef_1Gyr_total": 0.0})),
+                ["python3", "-B", "src/analyze_bns3d_f104.py", "--verify"])
+        in_copy("37_bns3d_tampered_step_study_converged",
+                lambda d: (d / "data/bns3d_step_study.tsv").write_text(
+                    (d / "data/bns3d_step_study.tsv").read_text().replace("\ths5\t", "\ths5_bad\t")),
+                ["python3", "-B", "src/analyze_bns3d_f104.py", "--verify"])
+        in_copy("38_bns3d_tampered_resolution_floor",
+                lambda d: mutate_json(d / "data/bns3d_f104_summary.json",
+                                      lambda j: j["resolution_floor"].update({"single_A266_nucleus_mass_fraction_in_Mtot": 1.0e-10})),
+                ["python3", "-B", "src/analyze_bns3d_f104.py", "--verify"])
+
     print(f"TAMPER_SUITE={passed}/{total} REJECTED_OR_PASSED")
-    require(passed == total and total >= 35, "Tamper suite incomplete")
+    require(passed == total and total >= 38, "Tamper suite incomplete")
     return 0
 
 
